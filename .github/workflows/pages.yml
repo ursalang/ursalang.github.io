@@ -35,11 +35,15 @@ jobs:
           submodules: recursive
       - name: Setup Pages
         uses: actions/configure-pages@v4
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13' # Linton needs ≥ 3.13
       - name: Install our dependencies
         run: |
           git clone https://github.com/ursalang/ursa-gtksourceview
           xdg-mime install ursa-gtksourceview/ursalang-ursa.xml
-          sudo pip install pygments-lexer-ursa linton num2words
+          pip install pygments-lexer-ursa linton num2words
           sudo apt-get -y install rsync linkchecker
           npm install
       - name: Build pages
