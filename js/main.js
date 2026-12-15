@@ -1,5 +1,6 @@
 window.$ = require('jquery')
-import { globals, ArkTypedId, ArkVal, ArkNull, ArkNullVal, NativeFn, toJs } from '@ursalang/ursa/lib/ark/data'
+import { globals, ArkTypedId, ArkNull, ArkNullTraitType, ArkStringTraitType, NativeFn, toJs } from '@ursalang/ursa/lib/ark/data'
+import { ArkAnyType } from '@ursalang/ursa/lib/ark/type'
 import { ArkState } from '@ursalang/ursa/lib/ark/interpreter'
 import { expToInst } from '@ursalang/ursa/lib/ark/flatten'
 import { serializeVal } from '@ursalang/ursa/lib/ark/serialize'
@@ -39,8 +40,12 @@ export function evaluate(name, getter) {
 
   return async function () {
     let output = ''
-    globals.set('print', new NativeFn([new ArkTypedId('obj', ArkVal)], ArkNullVal, (obj) => {
+    globals.set('print', new NativeFn([new ArkTypedId('obj', ArkAnyType)], ArkNullTraitType, (obj) => {
       output += String(toJs(obj)) + '\n'
+      return ArkNull()
+    }))
+    globals.set('write', new NativeFn([new ArkTypedId('str', ArkStringTraitType)], ArkNullTraitType, (str) => {
+      output += toJs(str)
       return ArkNull()
     }))
 
