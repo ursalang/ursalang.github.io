@@ -13,7 +13,10 @@ module.exports = {
         filename: '[name].bundle.js',
     },
     plugins: [
-        new NodePolyfillPlugin(),
+        // Browsers have a native console; the console-browserify polyfill
+        // creates an import cycle (util -> console -> assert -> util) that
+        // can leave util.inspect undefined when assert is loaded.
+        new NodePolyfillPlugin({ excludeAliases: ['console'] }),
         new WatchExternalFilesPlugin({ files: ['./pages/**/*'] }),
     ],
     resolve: {
