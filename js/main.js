@@ -50,7 +50,9 @@ export function evaluate(name, getter) {
     }))
 
     try {
-      const compiled = compile(getter())
+      // Like the CLI's interactive mode, allow the type Any (e.g. for
+      // JavaScript values such as `document`).
+      const compiled = compile(getter(), undefined, undefined, { relaxed: true })
       // console.log(serializeVal(compiled))
       $output.text('')
       const val = await new ArkState(expToInst(compiled)).run()
