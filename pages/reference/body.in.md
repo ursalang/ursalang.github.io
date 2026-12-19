@@ -438,7 +438,7 @@ p.label := "p"
 p.x + p.y // value: 3
 }
 
-Structs are nominally typed: two structs with the same members are different types. A struct is in scope in the whole of the block that declares it, so structs may refer to one another, or to themselves:
+Structs are nominally typed: two structs with the same members are different types. A struct's type is known in the whole of the block that declares it, so structs may refer to one another, or to themselves, but its literals may only be written after its declaration:
 
 $run(ursabox.in.py){
 struct Node {
@@ -459,7 +459,19 @@ impl Point {
 Point {x = 3; y = 4}.norm2() // value: 25
 }
 
-A struct may have several $run(ursa.in.py,impl) blocks, but each method name may only be defined once. The methods of a block's $run(ursa.in.py,impl)s are available throughout the block when type checking, but are only added to their struct at run time once the block's declarations ($run(ursa.in.py,let)s, $run(ursa.in.py,var)s, structs and traits) have run, so a method cannot be called in the initializer of a declaration in the same block.
+A struct may have several $run(ursa.in.py,impl) blocks, but each method name may only be defined once.
+
+Struct and trait declarations and $run(ursa.in.py,impl)s run where they appear in their block, like declarations made with $run(ursa.in.py,let). So struct defaults and method bodies can use constants and variables declared earlier, but not later; and, like a constant, an $run(ursa.in.py,impl) is in scope from where it appears to the end of its block, so a struct's methods can only be used there: not before the $run(ursa.in.py,impl), even inside a function defined earlier, nor outside the block. An $run(ursa.in.py,impl) must be in the same block as its struct. A value of a struct may be passed or returned out of the block that declares the struct, but there only its members and the methods $run(ursa.in.py,equals) and $run(ursa.in.py,notEquals) can be used.
+
+$run(ursabox.in.py){
+let scale = 2
+struct C { n: Num }
+let f = fn(c: C) { c.scaled() } // error: the impl of C comes later
+impl C {
+    scaled: fn(self) { self.n * scale } // OK: scale is declared earlier
+}
+let k = C {n = 3}.scaled() // OK: the impl of C comes earlier
+}
 
 A method may be marked as public with $run(ursa.in.py,pub); this is not yet enforced.
 
