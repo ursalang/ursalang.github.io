@@ -542,6 +542,51 @@ impl<T> Container<T> for Box<T> {
 
 Implementations of traits whose type parameters have bounds, such as $run(ursa.in.py,impl<T: Show> Show for Box<T>), are not yet supported. Nor are methods without $run(ursa.in.py,self), $run(ursa.in.py,impl)s for built-in types, or struct inheritance.
 
+<h4 id="enums">Enums</h4>
+
+An enum is a type whose values are each one of its variants. It is declared with $run(ursa.in.py,enum), followed by its name and its variants in braces. A variant may have members, declared like the members of a struct (but never $run(ursa.in.py,var): enum values are constant), or none:
+
+$run(ursabox.in.py){
+enum Shape {
+    Circle { radius: Num }
+    Rect { width: Num; height: Num = 1 }
+    Empty
+}
+}
+
+A variant is written with its enum's name, and, if it has members, a literal giving their values, as for a struct. Members with a default value may be omitted:
+
+$run(ursabox.in.py){
+let c = Shape.Circle {radius = 2}
+let r = Shape.Rect {width = 3}
+let e = Shape.Empty
+}
+
+Where the enum is already known, from the type of a parameter, a function's return type, or the value being matched, the enum's name may be left out:
+
+$run(ursabox.in.py){
+let unit = fn(): Shape { Rect {width = 1} }
+}
+
+Like structs, enums are nominally typed, are scoped like $run(ursa.in.py,let), and may be generic and have $run(ursa.in.py,impl)s and implement traits. Their members can only be used by $run(ursa.in.py,match). The built-in generic enums $run(ursa.in.py,Option<T>) (variants $run(ursa.in.py,Some {value: T}) and $run(ursa.in.py,None)) and $run(ursa.in.py,Result<T\, E>) (variants $run(ursa.in.py,Ok {value: T}) and $run(ursa.in.py,Err {error: E})) are described in the [standard library](</stdlib/index.html>).
+
+<h4 id="match">Match</h4>
+
+A $run(ursa.in.py,match) expression chooses among its arms by the variant of a value. Each arm is a pattern, $run(ursa.in.py,=>), and an expression. A pattern names a variant, and may bind some of its members: $run(ursa.in.py,radius) binds the member $run(ursa.in.py,radius), and $run(ursa.in.py,w = width) binds the member $run(ursa.in.py,width) to $run(ursa.in.py,w). The pattern $run(ursa.in.py,_) matches any value. Arms are separated by newlines or semicolons, and are tried in order:
+
+$run(ursabox.in.py){
+let area = fn(s: Shape): Num {
+    match s {
+        Circle { radius } => 3.14159 * radius * radius
+        Rect { w = width; height } => w * height
+        Empty => 0
+    }
+}
+area(Shape.Rect {width = 3; height = 2}) // value: 6
+}
+
+The arms of a $run(ursa.in.py,match) must cover every variant, or end with $run(ursa.in.py,_); in relaxed mode, a value that matches no arm is a run-time error. An arm that can never match, because its variant is matched by an earlier arm, or it comes after $run(ursa.in.py,_), is an error. As with $run(ursa.in.py,if), when the value of a $run(ursa.in.py,match) is used, all its arms must have the same type.
+
 ### Asynchronous execution
 
 _This area of Ursa is under development and will change in some details._
