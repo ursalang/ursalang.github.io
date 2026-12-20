@@ -52,12 +52,19 @@ body {
 
 main {
   flex: 1;
+  /* Let long code lines scroll instead of widening the page */
+  min-width: 0;
   padding-bottom: 8px;
   background-color: var(--bs-body-bg);
 }
 
 .side-menu {
   width: 12rem;
+}
+
+/* Let the content row shrink to the viewport on narrow screens */
+.row {
+  min-width: 0;
 }
 
 .breadcrumb {
@@ -103,7 +110,9 @@ main {
 
 /* Code examples */
 pre:not(.card-body .highlight) {
-  display: table;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  overflow-x: auto;
   margin: 1rem;
 }
 
