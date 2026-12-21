@@ -301,6 +301,7 @@ The following operators are available. They are given in decreasing order of pre
 * $run(ursa.in.py,<=) less than or equal
 * $run(ursa.in.py,>) greater than
 * $run(ursa.in.py,>=) greater than or equal
+* $run(ursa.in.py,is) variant test (see [Enums](#enums))
 * $run(ursa.in.py,&) bitwise and
 * $run(ursa.in.py,^) bitwise exclusive-or
 * $run(ursa.in.py,|) bitwise or
@@ -568,11 +569,11 @@ $run(ursabox.in.py){
 let unit = fn(): Shape { Rect {width = 1} }
 }
 
-Like structs, enums are nominally typed, are scoped like $run(ursa.in.py,let), and may be generic and have $run(ursa.in.py,impl)s and implement traits. Their members can only be used by $run(ursa.in.py,match). The built-in generic enums $run(ursa.in.py,Option<T>) (variants $run(ursa.in.py,Some {value: T}) and $run(ursa.in.py,None)) and $run(ursa.in.py,Result<T\, E>) (variants $run(ursa.in.py,Ok {value: T}) and $run(ursa.in.py,Err {error: E})) are described in the [standard library](</stdlib/index.html>).
+Like structs, enums are nominally typed, are scoped like $run(ursa.in.py,let), and may be generic and have $run(ursa.in.py,impl)s and implement traits. Their members can be used by $run(ursa.in.py,match), or after an $run(ursa.in.py,is) test. The built-in generic enums $run(ursa.in.py,Option<T>) (variants $run(ursa.in.py,Some {value: T}) and $run(ursa.in.py,None)) and $run(ursa.in.py,Result<T\, E>) (variants $run(ursa.in.py,Ok {value: T}) and $run(ursa.in.py,Err {error: E})) are described in the [standard library](</stdlib/index.html>).
 
 <h4 id="match">Match</h4>
 
-A $run(ursa.in.py,match) expression chooses among its arms by the variant of a value. Each arm is a pattern, $run(ursa.in.py,=>), and an expression. A pattern names a variant, and may bind some of its members: $run(ursa.in.py,radius) binds the member $run(ursa.in.py,radius), and $run(ursa.in.py,w = width) binds the member $run(ursa.in.py,width) to $run(ursa.in.py,w). The pattern $run(ursa.in.py,_) matches any value. Arms are separated by newlines or semicolons, and are tried in order:
+A $run(ursa.in.py,match) expression chooses among its arms by the variant of a value. Each arm is a pattern, $run(ursa.in.py,=>), and an expression. A pattern names a variant, and may bind some of its members: $run(ursa.in.py,radius) binds the member $run(ursa.in.py,radius), and $run(ursa.in.py,w = width) binds the member $run(ursa.in.py,width) to $run(ursa.in.py,w). The pattern $run(ursa.in.py,else) matches any value. Arms are separated by newlines or semicolons, and are tried in order:
 
 $run(ursabox.in.py){
 let area = fn(s: Shape): Num {
@@ -585,7 +586,39 @@ let area = fn(s: Shape): Num {
 area(Shape.Rect {width = 3; height = 2}) // value: 6
 }
 
-The arms of a $run(ursa.in.py,match) must cover every variant, or end with $run(ursa.in.py,_); in relaxed mode, a value that matches no arm is a run-time error. An arm that can never match, because its variant is matched by an earlier arm, or it comes after $run(ursa.in.py,_), is an error. As with $run(ursa.in.py,if), when the value of a $run(ursa.in.py,match) is used, all its arms must have the same type.
+The arms of a $run(ursa.in.py,match) must cover every variant, or end with $run(ursa.in.py,else); in relaxed mode, a value that matches no arm is a run-time error. An arm that can never match, because its variant is matched by an earlier arm, or it comes after $run(ursa.in.py,else), is an error, as is an $run(ursa.in.py,else) arm when every variant is already matched. As with $run(ursa.in.py,if), when the value of a $run(ursa.in.py,match) is used, all its arms must have the same type.
+
+When the value matched is a variable that is not $run(ursa.in.py,var), each arm may also read the members of its variant from the variable (see below):
+
+$run(ursabox.in.py){
+let radius = fn(s: Shape): Num {
+    match s {
+        Circle => s.radius
+        else => 0
+    }
+}
+}
+
+<h4 id="is">Variant tests</h4>
+
+The expression $run(ursa.in.py,x is Variant) is true when the value of $run(ursa.in.py,x) is that variant. As in a $run(ursa.in.py,match), the variant may be named with or without its enum. $run(ursa.in.py,is) binds more tightly than $run(ursa.in.py,not), $run(ursa.in.py,and) and $run(ursa.in.py,or), so $run(ursa.in.py,not x is None) means $run(ursa.in.py,not (x is None)).
+
+When $run(ursa.in.py,x) is a variable that is not $run(ursa.in.py,var), a test narrows it: in the block of an $run(ursa.in.py,if) whose condition is the test, and after $run(ursa.in.py,and), the members of the variant can be read from $run(ursa.in.py,x):
+
+$run(ursabox.in.py){
+let area = fn(s: Shape): Num {
+    if s is Circle {
+        3.14159 * s.radius * s.radius
+    } else if s is Rect and s.height > 0 {
+        s.width * s.height
+    } else {
+        0
+    }
+}
+area(Shape.Rect {width = 3; height = 2}) // value: 6
+}
+
+A narrowed variable keeps its enum type. To bind members to new names, use $run(ursa.in.py,match).
 
 ### Asynchronous execution
 
