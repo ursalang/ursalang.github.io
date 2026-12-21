@@ -101,7 +101,7 @@ It has the following methods:
 
 These are also available as [operators](#operators).
 
-### String
+<h3 id="string">String</h3>
 
 Unicode strings. Later, byte strings will also be supported.
 For now, the same as JavaScript’s, but must be delimited with double quotes. JavaScript-style escapes are permitted.
@@ -150,7 +150,7 @@ Lists have the following methods:
 * $run(ursa.in.py,push(v)) adds the value $run(ursa.in.py,v) to the end of the list.
 * $run(ursa.in.py,pop()) removes the last value from the list and returns it, or $run(ursa.in.py,null) if the list is empty.
 * $run(ursa.in.py,slice([from[, to]])) returns a new list consisting of the items from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. If ${to} is omitted, items to the end of the original list are included in the new one. If $run(ursa.in.py,from) is also omitted, the entire list is copied.
-* $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that returns the list elements in order.
+* $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives the list elements in order.
 * $run(ursa.in.py,sorted()) returns a new list with the elements sorted in ascending order.
 * $run(ursa.in.py,join(sep)) returns a string consisting of the elements of the list separated by the string $run(ursa.in.py,sep).
 
@@ -185,7 +185,7 @@ The following methods are available:
 * $run(ursa.in.py,set(k\, v)) sets key $run(ursa.in.py,k) to value $run(ursa.in.py,v), and returns the map.
 * $run(ursa.in.py,delete(k)) removes the entry for key ${k}, if any, and returns the map.
 * $run(ursa.in.py,has(k)) returns $run(ursa.in.py,true) if the map contains key ${k}, and $run(ursa.in.py,false) otherwise.
-* $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that successively returns lists of each key–value pair, in insertion order.
+* $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives a list of each key–value pair, in insertion order.
 * $run(ursa.in.py,keys()) returns an iterator over the keys, in insertion order.
 * $run(ursa.in.py,values()) returns an iterator over the values, in insertion order.
 
@@ -346,7 +346,7 @@ true or 2   // value: true
 
 For now, values are considered to be true or false as they would be in JavaScript; in future, only boolean values will be allowed.
 
-### Loops
+<h3 id="loops">Loops</h3>
 
 A general loop is written with the $run(ursa.in.py,loop) operator followed by a block:
 
@@ -362,7 +362,7 @@ loop { break 4 } // value: 4
 
 The $run(ursa.in.py,continue) expression jumps back to the top of a loop.
 
-There is a special form of loop for use with an iterator function, $run(ursa.in.py,for):
+There is a special form of loop for use with an iterator, $run(ursa.in.py,for), which runs its body for each value that the iterator gives:
 
 $run(ursabox.in.py){
 for i in range(5) { print (i) }
@@ -381,38 +381,65 @@ f(1) // value: 2
 
 <h3 id="iterators">Iterators</h3>
 
-An iterator is just a function, but to be useful it should return a different value each time it is called, and then $run(ursa.in.py,null) when there are no more values. [Lists](#lists) and [maps](#maps) provide an $run(ursa.in.py,iter) method that iterates over the elements of the list or map. Iterators are often written using [Generators](#generators).
+An iterator gives a sequence of values, one at a time. It is a $run(ursa.in.py,Step<Null\, R>), where $run(ursa.in.py,R) is the type of the values. $run(ursa.in.py,Step) is a built-in [enum](#enums) with two variants:
+
+* $run(ursa.in.py,Done) means that there are no more values.
+* $run(ursa.in.py,Yielded {value; next}) gives the next value, and a function $run(ursa.in.py,next), which gives the step after it.
+
+Iterators are immutable: calling the same $run(ursa.in.py,next) again gives the same values again. [Strings](#string), [lists](#list) and [maps](#map) provide an $run(ursa.in.py,iter) method that iterates over their elements. Iterators are usually written as [generators](#generators), and used with [$run(ursa.in.py,for)](#loops), but they can also be used directly:
+
+$run(ursabox.in.py){
+var step = [1\, 2\, 3].iter()
+var total = 0
+loop {
+    match step {
+        Done => { break }
+        Yielded { value; next } => {
+            total := total + value
+            step := next()
+        }
+    }
+}
+total // value: 6
+}
 
 <h4 id="generators">Generators</h4>
 
-Generators are functions where a single invocation can be called and return more than once. When a generator function is called, it returns a function that successively returns the values of the generator, until it returns $run(ursa.in.py,null). After that, the generator will only return $run(ursa.in.py,null).
+A generator is a function that gives a sequence of values. It is written like a function, but with the keyword $run(ursa.in.py,gen) instead of $run(ursa.in.py,fn), and it gives each value with $run(ursa.in.py,yield), which may only be used in generators. Calling a generator runs it until its first $run(ursa.in.py,yield), and gives $run(ursa.in.py,Yielded {value; next}), or until it ends, by reaching the end of its body or by $run(ursa.in.py,return), and gives $run(ursa.in.py,Done). Calling $run(ursa.in.py,next) runs it from the $run(ursa.in.py,yield) to the next one. Like other iterators, generators are immutable, so a step can be resumed more than once: each time, the generator carries on from the same point, with its variables as they were.
 
-The $run(ursa.in.py,yield) keyword is used to return a value from a generator. If $run(ursa.in.py,return) is used in a generator, then it will stop at that point.
-
-Generators are introduced with the keyword $run(ursa.in.py,gen) (instead of $run(ursa.in.py,fn)), and $run(ursa.in.py,yield) may only be used in generators.
-
-Here is an example of a generator that takes a list as input, and returns its values, doubled:
+Here is a generator that takes a list as input, and gives its values, doubled:
 
 $run(ursabox.in.py){
-let g = gen(l) {
+let doubled = gen(l: List<Num>): Num {
     for n in l.iter() { yield n * 2 }
 }
+for n in doubled([1\, 2\, 3]) { print(n) }
 }
 
-When a generator is called, it takes a single argument which becomes the value of the $run(ursa.in.py,yield) expression. Here is an example of a generator that keeps a running total and returns the current total on each call:
+The type annotation of a generator is the type of the values it yields. A generator that yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<Null\, R>), and its type is written $run(ursa.in.py,gen(…): R).
+
+A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Null), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is short for $run(ursa.in.py,fn(T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
 
 $run(ursabox.in.py){
-let totalizer = gen() {
+let totalizer = gen(): Step<Num\, Num> {
     var i = 0
     loop {
         i := i + (yield i)
     }
 }
-let t = totalizer()
-print(t(0)) // prints: 0
-print(t(3)) // prints: 3
-print(t(2)) // prints: 5
+let send = fn(s: Step<Num\, Num>\, x: Num): Step<Num\, Num> {
+    match s {
+        Done => s
+        Yielded { value; next } => {
+            print(value)
+            next(x)
+        }
+    }
 }
+send(send(send(totalizer()\, 3)\, 2)\, 0) // prints: 0\, 3\, 5
+}
+
+A function made in a generator may not use the generator’s variables (those declared with $run(ursa.in.py,var)), because resuming the generator copies them.
 
 
 <h3 id="structs">Structs and traits</h3>
