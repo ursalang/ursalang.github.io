@@ -114,6 +114,7 @@ $run(ursabox.in.py){
 
 Strings have the following methods available as [operators](#operators):
 
+* $run(ursa.in.py,add) (concatenation)
 * $run(ursa.in.py,equals)
 * $run(ursa.in.py,notEquals)
 
@@ -227,6 +228,12 @@ $run(ursabox.in.py){
 let id = fn<T>(x: T): T { x }
 }
 
+In the body of the function, nothing is known about the type for which a type parameter stands except its bound, so values of that type have only the bound's methods:
+
+$run(ursabox.in.py){
+let double = fn<T: Num>(x: T): Num { x * 2 } // error without the bound: T might not be Num
+}
+
 Struct members (see [Structs and traits](#structs)) may also be annotated with their types.
 
 The type $run(ursa.in.py,Any), which matches any value, is only allowed when type checking is relaxed (with the `--relaxed` option).
@@ -293,10 +300,10 @@ The following operators are available. They are given in decreasing order of pre
 * $run(ursa.in.py,*) product
 * $run(ursa.in.py,/) quotient
 * $run(ursa.in.py,%) remainder
-* $run(ursa.in.py,+) addition
+* $run(ursa.in.py,+) addition of numbers, or concatenation of strings
 * $run(ursa.in.py,-) subtraction
-* $run(ursa.in.py,==) equals (value equality for atomic values, reference equality for containers)
-* $run(ursa.in.py,!=) not equals
+* $run(ursa.in.py,==) equals (value equality for atomic values, reference equality for containers, structs and enums, unless they [define their own equality](#equality))
+* $run(ursa.in.py,!=) not equals: always the opposite of $run(ursa.in.py,==)
 * $run(ursa.in.py,<) less than
 * $run(ursa.in.py,<=) less than or equal
 * $run(ursa.in.py,>) greater than
@@ -477,7 +484,7 @@ struct Node {
 
 #### Methods
 
-Methods are added to a struct with an $run(ursa.in.py,impl) block. The first parameter of a method must be $run(ursa.in.py,self), the struct value on which the method is called. Within an $run(ursa.in.py,impl), the type $run(ursa.in.py,Self) is the struct's type:
+Methods are added to a struct with an $run(ursa.in.py,impl) block. The first parameter of a method is $run(ursa.in.py,self), the struct value on which the method is called. Within an $run(ursa.in.py,impl), the type $run(ursa.in.py,Self) is the struct's type:
 
 $run(ursabox.in.py){
 impl Point {
@@ -489,7 +496,30 @@ Point {x = 3; y = 4}.norm2() // value: 25
 
 A struct may have several $run(ursa.in.py,impl) blocks, but each method name may only be defined once.
 
-Struct and trait declarations and $run(ursa.in.py,impl)s run where they appear in their block, like declarations made with $run(ursa.in.py,let). So struct defaults and method bodies can use constants and variables declared earlier, but not later; and, like a constant, an $run(ursa.in.py,impl) is in scope from where it appears to the end of its block, so a struct's methods can only be used there: not before the $run(ursa.in.py,impl), even inside a function defined earlier, nor outside the block. An $run(ursa.in.py,impl) must be in the same block as its struct. A value of a struct may be passed or returned out of the block that declares the struct, but there only its members and the methods $run(ursa.in.py,equals) and $run(ursa.in.py,notEquals) can be used.
+A method may have type parameters of its own:
+
+$run(ursabox.in.py){
+struct Pair { a: Num; b: Num }
+impl Pair {
+    map: fn<U>(self\, f: fn(Num): U): List<U> { [f(self.a)\, f(self.b)] }
+}
+Pair {a = 1; b = 2}.map(fn(n) { n.toString() }) // value: ["1"\, "2"]
+}
+
+#### Associated functions
+
+A function in an $run(ursa.in.py,impl) whose first parameter is not $run(ursa.in.py,self) is called on the struct, rather than on one of its values. This is useful for making values of the struct:
+
+$run(ursabox.in.py){
+impl Point {
+    diagonal: fn(n: Num): Self { Point {x = n; y = n} }
+}
+Point.diagonal(3).norm2() // value: 18
+}
+
+If there is also a variable with the same name as the struct, $run(ursa.in.py,Point.diagonal) means the struct's function, if it has one of that name. An associated function may not be declared in a trait, nor have the same name as a variant of its enum.
+
+Struct and trait declarations and $run(ursa.in.py,impl)s run where they appear in their block, like declarations made with $run(ursa.in.py,let). So struct defaults and method bodies can use constants and variables declared earlier, but not later; and, like a constant, an $run(ursa.in.py,impl) is in scope from where it appears to the end of its block, so a struct's methods can only be used there: not before the $run(ursa.in.py,impl), even inside a function defined earlier, nor outside the block. An $run(ursa.in.py,impl) must be in the same block as its struct. A value of a struct may be passed or returned out of the block that declares the struct, but there only its members can be used, and it can be compared with $run(ursa.in.py,==) and $run(ursa.in.py,!=).
 
 $run(ursabox.in.py){
 let scale = 2
@@ -524,20 +554,68 @@ An implementation of a trait must implement every method of the trait that has n
 A trait may have super-traits, which every struct that implements it must also implement:
 
 $run(ursabox.in.py){
-trait Eq { eq: fn(self\, other: Self): Bool }
-trait Ord: Eq {
-    lt: fn(self\, other: Self): Bool
-    le: fn(self\, other: Self): Bool { self.lt(other) or self.eq(other) }
+trait Named { name: fn(self): Str }
+trait Greeter: Named {
+    greet: fn(self): Str { "Hello from " + self.name() }
 }
 }
 
-Traits cannot be used as the types of values. Instead, use a generic function whose type parameter is bounded by the trait:
+A generic function may have a type parameter that is bounded by a trait. It can then be used with values of any type that implements the trait:
 
 $run(ursabox.in.py){
 let biggest = fn<T: Shape>(a: T\, b: T): T {
     if a.area() >= b.area() { a } else { b }
 }
 }
+
+#### Traits as types
+
+A trait may also be used as a type, whose values are those of every type that implements the trait. This allows values of different types to be used together:
+
+$run(ursabox.in.py){
+struct Rect { width: Num; height: Num }
+impl Shape for Rect {
+    area: fn(self) { self.width * self.height }
+}
+let totalArea = fn(shapes: List<Shape>): Num {
+    var total = 0
+    for s in shapes.iter() { total := total + s.area() }
+    total
+}
+totalArea([Square {side = 2}\, Rect {width = 3; height = 4}]) // value: 16
+}
+
+A value may be used as a value of a trait where the trait is given as its type: as an argument or result of a function, a value yielded by a generator, or a struct member; or as an element of a list or map literal used there. Only the trait's methods can then be used on it, and $run(ursa.in.py,==). A $run(ursa.in.py,List<Square>) is not a $run(ursa.in.py,List<Shape>), because a $run(ursa.in.py,Rect) could be added to the latter.
+
+A trait can be used as a type only if its methods, and those of its super-traits, use $run(ursa.in.py,Self) only as the type of $run(ursa.in.py,self), and have no type parameters.
+
+<h4 id="equality">Equality</h4>
+
+By default, $run(ursa.in.py,==) is true of two structs or enums only if they are the same value. A type may define its own equality by implementing the built-in trait $run(ursa.in.py,Eq), which has one method, $run(ursa.in.py,equals):
+
+$run(ursabox.in.py){
+struct Fraction { num: Num; den: Num }
+impl Eq for Fraction {
+    equals: fn(self\, other) { self.num * other.den == other.num * self.den }
+}
+Fraction {num = 1; den = 2} == Fraction {num = 2; den = 4} // value: true
+Fraction {num = 1; den = 2} != null // value: true
+}
+
+$run(ursa.in.py,equals) is only called to compare two values of the type; a value of another type, such as $run(ursa.in.py,null), is not equal to it. $run(ursa.in.py,!=) is always the opposite of $run(ursa.in.py,==). The types $run(ursa.in.py,Null), $run(ursa.in.py,Bool), $run(ursa.in.py,Num) and $run(ursa.in.py,Str) already implement $run(ursa.in.py,Eq).
+
+#### Implementing traits for built-in types
+
+A trait may be implemented for a built-in type, but only at the top level of a program:
+
+$run(ursabox.in.py){
+trait Show { show: fn(self): Str }
+impl Show for Num { show: fn(self) { "number " + self.toString() } }
+impl Show for Str { show: fn(self) { "string " + self } }
+3.show() // value: "number 3"
+}
+
+This can be done for $run(ursa.in.py,Null), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
 
 #### Generic structs and traits
 
@@ -568,7 +646,15 @@ impl<T> Container<T> for Box<T> {
 }
 }
 
-Implementations of traits whose type parameters have bounds, such as $run(ursa.in.py,impl<T: Show> Show for Box<T>), are not yet supported. Nor are methods without $run(ursa.in.py,self), $run(ursa.in.py,impl)s for built-in types, or struct inheritance.
+The type parameters of an $run(ursa.in.py,impl) may have bounds, in which case it is only for those instances of the struct whose type arguments satisfy them:
+
+$run(ursabox.in.py){
+impl<T: Show> Show for Box<T> { show: fn(self) { "box of " + self.v.show() } }
+Box {v = Box {v = 1}}.show() // value: "box of box of number 1"
+Box {v = true}.show() // error: Bool does not implement Show
+}
+
+A struct may have only one $run(ursa.in.py,impl) of each trait. Struct inheritance is not supported.
 
 <h4 id="enums">Enums</h4>
 
