@@ -216,13 +216,26 @@ Functions are first-class. See the next section for more details.
 
 <h3 id="types">Types</h3>
 
-Ursa is statically typed: the types of expressions are checked before a program is run. Types are mostly inferred, but a function's parameters and its result may be annotated with their types:
+Ursa is statically typed: the types of expressions are checked before a program is run. Types are mostly inferred, but they may be declared with annotations. A function's parameters and its result may be annotated:
 
 $run(ursabox.in.py){
 let inc = fn(x: Num): Num { x + 1 }
 }
 
-The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(Num): Num).
+The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
+
+Constants and variables may also be annotated, as may any expression, if the expression and its annotation are put in parentheses:
+
+$run(ursabox.in.py){
+let greeting: Str = "hello"
+var total: Num = 0
+let empty: List<Num> = []
+(None: Option<Num>)
+}
+
+An annotation is needed where a type cannot be inferred, as for $run(ursa.in.py,empty) above if it is never used as a list of numbers. It also allows values of different types that implement the same [trait](#traits) to be used together: a variable annotated with the trait may be assigned any of them.
+
+An annotated constant has just the type it is given, even if its value is a generic function. An annotation is not a conversion: the value must already have the type, or implement it if it is a trait. In relaxed mode, a value of type $run(ursa.in.py,Any) is not checked.
 
 Functions may be generic: their type parameters are given in angle brackets after $run(ursa.in.py,fn), and may be bounded by a [trait](#traits):
 
@@ -429,7 +442,7 @@ for n in doubled([1\, 2\, 3]) { print(n) }
 
 The type annotation of a generator is the type of the values it yields. A generator that yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<Void\, R>), and its type is written $run(ursa.in.py,gen(…): R).
 
-A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Void), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is short for $run(ursa.in.py,fn(T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
+A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Void), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is short for $run(ursa.in.py,fn(x: T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
 
 $run(ursabox.in.py){
 let totalizer = gen(): Step<Num\, Num> {
@@ -505,7 +518,7 @@ A method may have type parameters of its own:
 $run(ursabox.in.py){
 struct Pair { a: Num; b: Num }
 impl Pair {
-    map: fn<U>(self\, f: fn(Num): U): List<U> { [f(self.a)\, f(self.b)] }
+    map: fn<U>(self\, f: fn(n: Num): U): List<U> { [f(self.a)\, f(self.b)] }
 }
 Pair {a = 1; b = 2}.map(fn(n) { n.toString() }) // value: ["1"\, "2"]
 }
