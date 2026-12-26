@@ -1,5 +1,5 @@
 window.$ = require('jquery')
-import { globals, ArkTypedId, ArkNull, ArkNullTraitType, ArkStringTraitType, NativeFn, toJs } from '@ursalang/ursa/lib/ark/data'
+import { globals, ArkTypedId, ArkVoid, ArkVoidTraitType, ArkStringTraitType, NativeFn, toJs } from '@ursalang/ursa/lib/ark/data'
 import { ArkAnyType } from '@ursalang/ursa/lib/ark/type'
 import { ArkState } from '@ursalang/ursa/lib/ark/interpreter'
 import { expToInst } from '@ursalang/ursa/lib/ark/flatten'
@@ -40,13 +40,13 @@ export function evaluate(name, getter) {
 
   return async function () {
     let output = ''
-    globals.set('print', new NativeFn([new ArkTypedId('obj', ArkAnyType)], ArkNullTraitType, (obj) => {
-      output += String(toJs(obj)) + '\n'
-      return ArkNull()
+    globals.set('print', new NativeFn([new ArkTypedId('obj', ArkAnyType)], ArkVoidTraitType, (obj) => {
+      output += (obj === ArkVoid() ? 'void' : String(toJs(obj))) + '\n'
+      return ArkVoid()
     }))
-    globals.set('write', new NativeFn([new ArkTypedId('str', ArkStringTraitType)], ArkNullTraitType, (str) => {
+    globals.set('write', new NativeFn([new ArkTypedId('str', ArkStringTraitType)], ArkVoidTraitType, (str) => {
       output += toJs(str)
-      return ArkNull()
+      return ArkVoid()
     }))
 
     try {
@@ -57,8 +57,13 @@ export function evaluate(name, getter) {
       $output.text('')
       const val = await new ArkState(expToInst(compiled)).run()
       $output.html(output.replace(/\n/g, '<br>'))
-      $result.html(`<pre>${serializeVal(val)}</pre>`)
-      highlightElement($result.attr('id'), "json")
+      // Like the CLI's interactive mode, don't show a result of void.
+      if (val === ArkVoid()) {
+        $result.text('')
+      } else {
+        $result.html(`<pre>${serializeVal(val)}</pre>`)
+        highlightElement($result.attr('id'), "json")
+      }
     } catch (error) {
       $result.html(`<span class="ursa-error">${error}</span`)
     }
