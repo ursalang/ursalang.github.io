@@ -48,7 +48,7 @@ half(5).unwrapOr(0) // value: 0
 
 The function $run(ursa.in.py,fs) provides basic access to the file system. Calling it with the path of a directory returns a $run(ursa.in.py,Dir) whose keys are the names of the files and subdirectories in that directory. Its methods are:
 
-* $run(ursa.in.py,get(name)) gives the contents of a file, or $run(ursa.in.py,null) if there is none.
+* $run(ursa.in.py,get(name)) gives the contents of a file, as an $run(ursa.in.py,Option<Str>): $run(ursa.in.py,None) if there is no such file.
 * $run(ursa.in.py,dir(name)) gives a subdirectory, as a $run(ursa.in.py,Dir).
 * $run(ursa.in.py,set(name\, value)) writes a file or a whole subdirectory. The value is a $run(ursa.in.py,DirValue): an enum whose variants are $run(ursa.in.py,File {contents: Str}) and $run(ursa.in.py,Subdir {entries: Map<Str\, DirValue>}).
 * $run(ursa.in.py,mkdir(name)) makes an empty subdirectory, and returns it.

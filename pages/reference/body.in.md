@@ -43,9 +43,9 @@ sh33p
 
 The following data types are built in:
 
-### $run(ursa.in.py,null)
+### $run(ursa.in.py,void)
 
-A distinguished value, used as the value of expressions that have no other natural value. It has the following methods:
+The only value of the type $run(ursa.in.py,Void), used as the value of expressions that have no other natural value. (A value that may be missing is an [$run(ursa.in.py,Option)](#option) instead.) It has the following methods:
 
 * $run(ursa.in.py,equals)
 * $run(ursa.in.py,notEquals)
@@ -120,7 +120,7 @@ Strings have the following methods available as [operators](#operators):
 
 The following methods are also available:
 
-* $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th character of the string (0-indexed).
+* $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th character of the string (0-indexed). It is a run-time error if $run(ursa.in.py,n) is not a valid index.
 * $run(ursa.in.py,iter()) returns an iterator for the characters of the string. 
 * $run(ursa.in.py,split(sep)) returns a list of sub-strings separated by the string $run(ursa.in.py,sep).
 
@@ -146,10 +146,10 @@ $run(ursabox.in.py){
 Lists have the following methods:
 
 * $run(ursa.in.py,len()) returns the number of elements in the list.
-* $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th element of the list, or $run(ursa.in.py,null) if $run(ursa.in.py,n) is not a valid index.
-* $run(ursa.in.py,set(n, v)) sets the $run(ursa.in.py,n)th element of the list to value $run(ursa.in.py,v). The list must already contain at least $run(ursa.in.py,n) values.
+* $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th element of the list. It is a run-time error if $run(ursa.in.py,n) is not a valid index.
+* $run(ursa.in.py,set(n, v)) sets the $run(ursa.in.py,n)th element of the list to value $run(ursa.in.py,v). The list must already contain at least $run(ursa.in.py,n) values; otherwise, it is a run-time error.
 * $run(ursa.in.py,push(v)) adds the value $run(ursa.in.py,v) to the end of the list.
-* $run(ursa.in.py,pop()) removes the last value from the list and returns it, or $run(ursa.in.py,null) if the list is empty.
+* $run(ursa.in.py,pop()) removes the last value from the list, and returns it as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,Some {value}), or $run(ursa.in.py,None) if the list is empty.
 * $run(ursa.in.py,slice([from[, to]])) returns a new list consisting of the items from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. If ${to} is omitted, items to the end of the original list are included in the new one. If $run(ursa.in.py,from) is also omitted, the entire list is copied.
 * $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives the list elements in order.
 * $run(ursa.in.py,sorted()) returns a new list with the elements sorted in ascending order.
@@ -175,14 +175,15 @@ $run(ursabox.in.py){
 Maps may be indexed. Note the final example: two lists with identical contents are not the same value!
 
 $run(ursabox.in.py){
-{"a": 1\, "b": 2\, "c": 3}.get("a") // 1
+{"a": 1\, "b": 2\, "c": 3}.get("a") // Some {value = 1}
+{"a": 1\, "b": 2\, "c": 3}.get("d") // None
 {1: "a"\, "hello": 2\, [1\, 2\, 3]: false}.set("hello", "goodbye") // {1: "a"\, "hello": "goodbye", [1\, 2\, 3]: false}
 {1: "a"\, "hello": 2\, [1\, 2\, 3]: false}.set([1\, 2\, 3], "goodbye") // N.B.
 }
 
 The following methods are available:
 
-* $run(ursa.in.py,get(k)) returns the value corresponding to key $run(ursa.in.py,k), or $run(ursa.in.py,null) if no such key exists.
+* $run(ursa.in.py,get(k)) returns the value corresponding to key $run(ursa.in.py,k), as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,Some {value}), or $run(ursa.in.py,None) if no such key exists.
 * $run(ursa.in.py,set(k\, v)) sets key $run(ursa.in.py,k) to value $run(ursa.in.py,v), and returns the map.
 * $run(ursa.in.py,delete(k)) removes the entry for key ${k}, if any, and returns the map.
 * $run(ursa.in.py,has(k)) returns $run(ursa.in.py,true) if the map contains key ${k}, and $run(ursa.in.py,false) otherwise.
@@ -190,23 +191,24 @@ The following methods are available:
 * $run(ursa.in.py,keys()) returns an iterator over the keys, in insertion order.
 * $run(ursa.in.py,values()) returns an iterator over the values, in insertion order.
 
-### Struct
+<h3 id="option">Option</h3>
 
-Anonymous structs map symbolic member names to values. Their literals are written with the keyword $run(ursa.in.py,Struct), followed by braces containing the members, each a name and value separated by an equals sign; members are separated by semi-colons or newlines:
+A value that may be missing has the type $run(ursa.in.py,Option<T>): it is either $run(ursa.in.py,Some {value}) or $run(ursa.in.py,None). Use [$run(ursa.in.py,match)](#match) or [$run(ursa.in.py,is)](#is) to find out which, or $run(ursa.in.py,unwrapOr) to give a default:
 
 $run(ursabox.in.py){
-let o = Struct {a = 1; b = [1\, 2\, 3]; c = false}
-o.b.len() // value: 3
+let counts = {"a": 1}
+counts.get("a").unwrapOr(0) // value: 1
+match counts.get("b") {
+    Some { value } => value
+    None => 0
+} // value: 0
 }
 
-The type of an anonymous struct is given by the names and types of its members: two anonymous structs have the same type if they have the same members, of the same types.
+$run(ursa.in.py,Option) is an [enum](#enums) that is described in the [standard library](</stdlib/index.html>).
 
-Structs have two methods:
+### Structs and enums
 
-* $run(ursa.in.py,equals)
-* $run(ursa.in.py,notEquals)
-
-Programs may declare their own structs: see [Structs and traits](#structs).
+Programs may declare their own types: see [Structs and traits](#structs) and [Enums](#enums).
 
 ### Function
 
@@ -220,7 +222,7 @@ $run(ursabox.in.py){
 let inc = fn(x: Num): Num { x + 1 }
 }
 
-The built-in types include $run(ursa.in.py,Null), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Union<A\, B>). Function types are written like function headings, as in $run(ursa.in.py,fn(Num): Num).
+The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(Num): Num).
 
 Functions may be generic: their type parameters are given in angle brackets after $run(ursa.in.py,fn), and may be bounded by a [trait](#traits):
 
@@ -336,6 +338,8 @@ if true {1} else {2} // value: 1
 if false {3} else {4} // value: 4
 }
 
+The value of an $run(ursa.in.py,if) without an $run(ursa.in.py,else) is $run(ursa.in.py,void), whether or not the block is evaluated.
+
 Conditional expressions can be chained:
 
 $run(ursabox.in.py){
@@ -361,7 +365,7 @@ $run(ursabox.in.py){
 loop {} // loop forever
 }
 
-To exit a loop, use a $run(ursa.in.py,break) expression. The value of a loop, if it terminates, is the value supplied to $run(ursa.in.py,break), if any; otherwise $run(ursa.in.py,null).
+To exit a loop, use a $run(ursa.in.py,break) expression. The value of a loop, if it terminates, is the value supplied to $run(ursa.in.py,break), if any; otherwise $run(ursa.in.py,void).
 
 $run(ursabox.in.py){
 loop { break 4 } // value: 4
@@ -379,7 +383,7 @@ See [Iterators](#iterators).
 
 ### Functions
 
-Functions are first-class in Ursa. A function is written using the $run(ursa.in.py,fn) keyword, followed by its formal parameters in parentheses, followed by its body as a block. The function parameters are constant (as if declared with $run(ursa.in.py,let)). The value of a function is the value of the last expression evaluated before it returns, or the value given with $run(ursa.in.py,return), if any, or $run(ursa.in.py,null). Functions are called by adding parentheses containing zero or more arguments to a function value:
+Functions are first-class in Ursa. A function is written using the $run(ursa.in.py,fn) keyword, followed by its formal parameters in parentheses, followed by its body as a block. The function parameters are constant (as if declared with $run(ursa.in.py,let)). The value of a function is the value of the last expression evaluated before it returns, or the value given with $run(ursa.in.py,return), if any, or $run(ursa.in.py,void). Functions are called by adding parentheses containing zero or more arguments to a function value:
 
 $run(ursabox.in.py){
 let f = fn(x) { x + 1 }
@@ -388,7 +392,7 @@ f(1) // value: 2
 
 <h3 id="iterators">Iterators</h3>
 
-An iterator gives a sequence of values, one at a time. It is a $run(ursa.in.py,Step<Null\, R>), where $run(ursa.in.py,R) is the type of the values. $run(ursa.in.py,Step) is a built-in [enum](#enums) with two variants:
+An iterator gives a sequence of values, one at a time. It is a $run(ursa.in.py,Step<Void\, R>), where $run(ursa.in.py,R) is the type of the values. $run(ursa.in.py,Step) is a built-in [enum](#enums) with two variants:
 
 * $run(ursa.in.py,Done) means that there are no more values.
 * $run(ursa.in.py,Yielded {value; next}) gives the next value, and a function $run(ursa.in.py,next), which gives the step after it.
@@ -423,9 +427,9 @@ let doubled = gen(l: List<Num>): Num {
 for n in doubled([1\, 2\, 3]) { print(n) }
 }
 
-The type annotation of a generator is the type of the values it yields. A generator that yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<Null\, R>), and its type is written $run(ursa.in.py,gen(…): R).
+The type annotation of a generator is the type of the values it yields. A generator that yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<Void\, R>), and its type is written $run(ursa.in.py,gen(…): R).
 
-A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Null), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is short for $run(ursa.in.py,fn(T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
+A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Void), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is short for $run(ursa.in.py,fn(T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
 
 $run(ursabox.in.py){
 let totalizer = gen(): Step<Num\, Num> {
@@ -478,7 +482,7 @@ Structs are nominally typed: two structs with the same members are different typ
 $run(ursabox.in.py){
 struct Node {
     value: Num
-    next: Union<Node\, Null> = null
+    next: Option<Node> = None
 }
 }
 
@@ -517,7 +521,20 @@ impl Point {
 Point.diagonal(3).norm2() // value: 18
 }
 
-If there is also a variable with the same name as the struct, $run(ursa.in.py,Point.diagonal) means the struct's function, if it has one of that name. An associated function may not be declared in a trait, nor have the same name as a variant of its enum.
+If there is also a variable with the same name as the struct, $run(ursa.in.py,Point.diagonal) means the struct's function, if it has one of that name. An associated function may not have the same name as a variant of its enum.
+
+The type arguments of a generic struct or enum may be given before the dot, which is useful when nothing else says what they are:
+
+$run(ursabox.in.py){
+struct Stack<T> { items: List<T> }
+impl<T> Stack<T> {
+    new: fn(): Self { Stack {items = []} }
+}
+let s = Stack<Num>.new()
+let missing = Option<Str>.None
+}
+
+Associated functions may also be declared in [traits](#trait-functions).
 
 Struct and trait declarations and $run(ursa.in.py,impl)s run where they appear in their block, like declarations made with $run(ursa.in.py,let). So struct defaults and method bodies can use constants and variables declared earlier, but not later; and, like a constant, an $run(ursa.in.py,impl) is in scope from where it appears to the end of its block, so a struct's methods can only be used there: not before the $run(ursa.in.py,impl), even inside a function defined earlier, nor outside the block. An $run(ursa.in.py,impl) must be in the same block as its struct. A value of a struct may be passed or returned out of the block that declares the struct, but there only its members can be used, and it can be compared with $run(ursa.in.py,==) and $run(ursa.in.py,!=).
 
@@ -568,6 +585,26 @@ let biggest = fn<T: Shape>(a: T\, b: T): T {
 }
 }
 
+<h4 id="trait-functions">Associated functions in traits</h4>
+
+A trait may also declare functions without $run(ursa.in.py,self). They are called on a type that implements the trait or, in a generic function, on a type parameter that the trait bounds:
+
+$run(ursabox.in.py){
+trait Default { default: fn(): Self }
+impl Default for Num { default: fn() { 0 } }
+impl Default for Str { default: fn() { "" } }
+Num.default() // value: 0
+
+let orDefault = fn<T: Default>(o: Option<T>): T {
+    match o { Some { value } => value; None => T.default() }
+}
+orDefault({"a": "x"}.get("b")) // value: ""
+}
+
+The type for which the type parameter stands is inferred where the generic function is used. If nothing there fixes it, it is an error.
+
+The default implementations in a trait can call the trait's functions on $run(ursa.in.py,Self). The type parameters of an $run(ursa.in.py,impl) can be used in this way only in its functions without $run(ursa.in.py,self).
+
 #### Traits as types
 
 A trait may also be used as a type, whose values are those of every type that implements the trait. This allows values of different types to be used together:
@@ -587,7 +624,7 @@ totalArea([Square {side = 2}\, Rect {width = 3; height = 4}]) // value: 16
 
 A value may be used as a value of a trait where the trait is given as its type: as an argument or result of a function, a value yielded by a generator, or a struct member; or as an element of a list or map literal used there. Only the trait's methods can then be used on it, and $run(ursa.in.py,==). A $run(ursa.in.py,List<Square>) is not a $run(ursa.in.py,List<Shape>), because a $run(ursa.in.py,Rect) could be added to the latter.
 
-A trait can be used as a type only if its methods, and those of its super-traits, use $run(ursa.in.py,Self) only as the type of $run(ursa.in.py,self), and have no type parameters.
+A trait can be used as a type only if its methods, and those of its super-traits, all have $run(ursa.in.py,self), use $run(ursa.in.py,Self) only as the type of $run(ursa.in.py,self), and have no type parameters.
 
 <h4 id="equality">Equality</h4>
 
@@ -599,10 +636,10 @@ impl Eq for Fraction {
     equals: fn(self\, other) { self.num * other.den == other.num * self.den }
 }
 Fraction {num = 1; den = 2} == Fraction {num = 2; den = 4} // value: true
-Fraction {num = 1; den = 2} != null // value: true
+Fraction {num = 1; den = 2} != Fraction {num = 1; den = 3} // value: true
 }
 
-$run(ursa.in.py,equals) is only called to compare two values of the type; a value of another type, such as $run(ursa.in.py,null), is not equal to it. $run(ursa.in.py,!=) is always the opposite of $run(ursa.in.py,==). The types $run(ursa.in.py,Null), $run(ursa.in.py,Bool), $run(ursa.in.py,Num) and $run(ursa.in.py,Str) already implement $run(ursa.in.py,Eq).
+Only values of the same type can be compared; in relaxed mode, values of different types are not equal, and $run(ursa.in.py,equals) is not called to compare them. $run(ursa.in.py,!=) is always the opposite of $run(ursa.in.py,==). The types $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num) and $run(ursa.in.py,Str) already implement $run(ursa.in.py,Eq).
 
 #### Implementing traits for built-in types
 
@@ -615,7 +652,7 @@ impl Show for Str { show: fn(self) { "string " + self } }
 3.show() // value: "number 3"
 }
 
-This can be done for $run(ursa.in.py,Null), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
+This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
 
 #### Generic structs and traits
 
@@ -701,7 +738,7 @@ area(Shape.Rect {width = 3; height = 2}) // value: 6
 
 The arms of a $run(ursa.in.py,match) must cover every variant, or end with $run(ursa.in.py,else); in relaxed mode, a value that matches no arm is a run-time error. An arm that can never match, because its variant is matched by an earlier arm, or it comes after $run(ursa.in.py,else), is an error, as is an $run(ursa.in.py,else) arm when every variant is already matched. As with $run(ursa.in.py,if), when the value of a $run(ursa.in.py,match) is used, all its arms must have the same type.
 
-When the value matched is a variable that is not $run(ursa.in.py,var), each arm may also read the members of its variant from the variable (see below):
+When the value matched is a variable that is not $run(ursa.in.py,var), or a member of one that is not $run(ursa.in.py,var), each arm may also read the members of its variant from the variable (see below):
 
 $run(ursabox.in.py){
 let radius = fn(s: Shape): Num {
@@ -716,7 +753,7 @@ let radius = fn(s: Shape): Num {
 
 The expression $run(ursa.in.py,x is Variant) is true when the value of $run(ursa.in.py,x) is that variant. As in a $run(ursa.in.py,match), the variant may be named with or without its enum. $run(ursa.in.py,is) binds more tightly than $run(ursa.in.py,not), $run(ursa.in.py,and) and $run(ursa.in.py,or), so $run(ursa.in.py,not x is None) means $run(ursa.in.py,not (x is None)).
 
-When $run(ursa.in.py,x) is a variable that is not $run(ursa.in.py,var), a test narrows it: in the block of an $run(ursa.in.py,if) whose condition is the test, and after $run(ursa.in.py,and), the members of the variant can be read from $run(ursa.in.py,x):
+When $run(ursa.in.py,x) is a variable that is not $run(ursa.in.py,var), or a member of one that is not $run(ursa.in.py,var), a test narrows it: in the block of an $run(ursa.in.py,if) whose condition is the test, and after $run(ursa.in.py,and), the members of the variant can be read from $run(ursa.in.py,x):
 
 $run(ursabox.in.py){
 let area = fn(s: Shape): Num {
@@ -729,6 +766,16 @@ let area = fn(s: Shape): Num {
     }
 }
 area(Shape.Rect {width = 3; height = 2}) // value: 6
+}
+
+Where a test has failed, and only one variant is left, $run(ursa.in.py,x) is narrowed to that variant. This applies in the $run(ursa.in.py,else) of an $run(ursa.in.py,if), after $run(ursa.in.py,or), and, when a block that ends with $run(ursa.in.py,return), $run(ursa.in.py,break) or $run(ursa.in.py,continue) follows the test, in the rest of the block that contains the $run(ursa.in.py,if):
+
+$run(ursabox.in.py){
+struct Node { value: Num; next: Option<Node> = None }
+let sum = fn(n: Option<Node>): Num {
+    if n is None { return 0 }
+    n.value.value + sum(n.value.next)
+}
 }
 
 A narrowed variable keeps its enum type. To bind members to new names, use $run(ursa.in.py,match).
