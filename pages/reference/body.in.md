@@ -442,7 +442,7 @@ for n in doubled([1\, 2\, 3]) { print(n) }
 
 The type annotation of a generator is the type of the values it yields. A generator that yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<Void\, R>), and its type is written $run(ursa.in.py,gen(…): R).
 
-A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Void), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is short for $run(ursa.in.py,fn(x: T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
+A generator can also be sent values. The argument of $run(ursa.in.py,next) becomes the value of the $run(ursa.in.py,yield) expression that the generator resumes from. A generator that is sent values of type $run(ursa.in.py,T) and yields values of type $run(ursa.in.py,R) gives a $run(ursa.in.py,Step<T\, R>), and is annotated with that type. (When $run(ursa.in.py,T) is $run(ursa.in.py,Void), the argument of $run(ursa.in.py,next) may be left out.) The type of $run(ursa.in.py,next) is $run(ursa.in.py,Gen<T\, R>), which is a built-in [alias](#type-aliases) of $run(ursa.in.py,fn(x: T): Step<T\, R>). Here is a generator that keeps a running total of the numbers it is sent:
 
 $run(ursabox.in.py){
 let totalizer = gen(): Step<Num\, Num> {
@@ -638,6 +638,29 @@ totalArea([Square {side = 2}\, Rect {width = 3; height = 4}]) // value: 16
 A value may be used as a value of a trait where the trait is given as its type: as an argument or result of a function, a value yielded by a generator, or a struct member; or as an element of a list or map literal used there. Only the trait's methods can then be used on it, and $run(ursa.in.py,==). A $run(ursa.in.py,List<Square>) is not a $run(ursa.in.py,List<Shape>), because a $run(ursa.in.py,Rect) could be added to the latter.
 
 A trait can be used as a type only if its methods, and those of its super-traits, all have $run(ursa.in.py,self), use $run(ursa.in.py,Self) only as the type of $run(ursa.in.py,self), and have no type parameters.
+
+<h4 id="type-aliases">Type aliases</h4>
+
+A $run(ursa.in.py,typealias) declaration gives another name to a type. It may have type parameters, but they cannot have bounds:
+
+$run(ursabox.in.py){
+typealias Handler = fn(req: Str\, count: Num): Bool
+typealias Table<V> = Map<Str\, List<V>>
+let handlers: List<Handler> = []
+let index: Table<Num> = {"primes": [2\, 3\, 5]}
+}
+
+An alias does not make a new type: it can be used wherever the type can, and the other way round. If an alias's type arguments are left out, they are inferred. An alias of a struct or enum may also be used in expressions:
+
+$run(ursabox.in.py){
+struct Point { x: Num; y: Num }
+typealias P = Point
+P {x = 1; y = 2}.y // value: 2
+typealias NumOption = Option<Num>
+NumOption.Some {value = 3}.unwrapOr(0) // value: 3
+}
+
+An $run(ursa.in.py,impl) must be written for the type itself, not for an alias of it, though the trait that it implements may be named by an alias. An alias can be used as a type anywhere in the block that declares it, even before its declaration. It may use other aliases, but not itself, even indirectly: a recursive type must be a [struct](#structs) or [enum](#enums).
 
 <h4 id="equality">Equality</h4>
 
