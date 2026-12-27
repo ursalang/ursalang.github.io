@@ -103,7 +103,7 @@ These are also available as [operators](#operators).
 
 <h3 id="string">String</h3>
 
-Unicode strings. Later, byte strings will also be supported.
+Unicode strings. (For strings of bytes, see [Bytes](#bytes).)
 For now, the same as JavaScript’s, but must be delimited with double quotes. JavaScript-style escapes are permitted.
 
 $run(ursabox.in.py){
@@ -123,6 +123,40 @@ The following methods are also available:
 * $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th character of the string (0-indexed). It is a run-time error if $run(ursa.in.py,n) is not a valid index.
 * $run(ursa.in.py,iter()) returns an iterator for the characters of the string. 
 * $run(ursa.in.py,split(sep)) returns a list of sub-strings separated by the string $run(ursa.in.py,sep).
+* $run(ursa.in.py,toBytes()) returns the UTF-8 encoding of the string, as [Bytes](#bytes).
+
+<h3 id="bytes">Bytes</h3>
+
+Byte strings: sequences of numbers from 0 to 255. Like strings, they cannot be changed.
+
+Byte strings are written like strings, with a $run(ursa.in.py,b) before the opening quote. They may contain only ASCII characters and escapes; `\xHH` is the byte whose hexadecimal value is `HH`, and `\u` escapes are not allowed:
+
+$run(ursabox.in.py){
+b"GIF89a"
+b"\x89PNG\r\n"
+}
+
+The function $run(ursa.in.py,bytes(l)) makes a byte string from a list of numbers. It is a run-time error if any of them is not a whole number from 0 to 255.
+
+Byte strings have the following methods available as [operators](#operators):
+
+* $run(ursa.in.py,add) (concatenation)
+* $run(ursa.in.py,equals)
+* $run(ursa.in.py,notEquals)
+
+The following methods are also available:
+
+* $run(ursa.in.py,len()) returns the number of bytes.
+* $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th byte (0-indexed), as a number. It is a run-time error if $run(ursa.in.py,n) is not a valid index.
+* $run(ursa.in.py,slice(from\, to)) returns the bytes from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive.
+* $run(ursa.in.py,iter()) returns an iterator for the bytes, as numbers.
+* $run(ursa.in.py,toStr()) decodes the bytes as UTF-8. It returns an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,None) if they are not valid UTF-8.
+
+$run(ursabox.in.py){
+bytes([104\, 105]) == b"hi" // value: true
+"é".toBytes().len() // value: 2
+b"\xff".toStr().isNone() // value: true
+}
 
 <h3 id="list">List</h3>
 
@@ -222,7 +256,7 @@ $run(ursabox.in.py){
 let inc = fn(x: Num): Num { x + 1 }
 }
 
-The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
+The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
 
 Constants and variables may also be annotated, as may any expression, if the expression and its annotation are put in parentheses:
 
@@ -315,7 +349,7 @@ The following operators are available. They are given in decreasing order of pre
 * $run(ursa.in.py,*) product
 * $run(ursa.in.py,/) quotient
 * $run(ursa.in.py,%) remainder
-* $run(ursa.in.py,+) addition of numbers, or concatenation of strings
+* $run(ursa.in.py,+) addition of numbers, or concatenation of strings or byte strings
 * $run(ursa.in.py,-) subtraction
 * $run(ursa.in.py,==) equals (value equality for atomic values, reference equality for containers, structs and enums, unless they [define their own equality](#equality))
 * $run(ursa.in.py,!=) not equals: always the opposite of $run(ursa.in.py,==)
@@ -410,7 +444,7 @@ An iterator gives a sequence of values, one at a time. It is a $run(ursa.in.py,S
 * $run(ursa.in.py,Done) means that there are no more values.
 * $run(ursa.in.py,Yielded {value; next}) gives the next value, and a function $run(ursa.in.py,next), which gives the step after it.
 
-Iterators are immutable: calling the same $run(ursa.in.py,next) again gives the same values again. [Strings](#string), [lists](#list) and [maps](#map) provide an $run(ursa.in.py,iter) method that iterates over their elements. Iterators are usually written as [generators](#generators), and used with [$run(ursa.in.py,for)](#loops), but they can also be used directly:
+Iterators are immutable: calling the same $run(ursa.in.py,next) again gives the same values again. [Strings](#string), [byte strings](#bytes), [lists](#list) and [maps](#map) provide an $run(ursa.in.py,iter) method that iterates over their elements. Iterators are usually written as [generators](#generators), and used with [$run(ursa.in.py,for)](#loops), but they can also be used directly:
 
 $run(ursabox.in.py){
 var step = [1\, 2\, 3].iter()
@@ -688,7 +722,7 @@ impl Show for Str { show: fn(self) { "string " + self } }
 3.show() // value: "number 3"
 }
 
-This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
+This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
 
 #### Generic structs and traits
 

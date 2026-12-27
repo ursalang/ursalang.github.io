@@ -10,6 +10,10 @@ $run(ursa.in.py,use js) offers a generic interface to JavaScript globals. $run(u
 
 $run(ursa.in.py,use jslib) offers a generic interface to JavaScript libraries. $run(ursa.in.py,use jslib.foo) imports the library `foo` and binds it to the identifier $run(ursa.in.py,foo).
 
+## Byte arrays
+
+A JavaScript `Uint8Array` (including a Node `Buffer`) becomes a copy of it as $run(ursa.in.py,Bytes), and $run(ursa.in.py,Bytes) become a `Uint8Array`.
+
 ## Missing values
 
 Ursa has no equivalent of JavaScript’s `null`. JavaScript’s `undefined` is Ursa’s $run(ursa.in.py,void). Two functions convert between JavaScript values that may be missing and Ursa’s $run(ursa.in.py,Option):

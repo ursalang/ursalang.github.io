@@ -46,19 +46,28 @@ half(5).unwrapOr(0) // value: 0
 
 ## File system access
 
-The function $run(ursa.in.py,fs) provides basic access to the file system. Calling it with the path of a directory returns a $run(ursa.in.py,Dir) whose keys are the names of the files and subdirectories in that directory. Its methods are:
+The function $run(ursa.in.py,fs) provides basic access to the file system. Calling it with the path of a directory returns a $run(ursa.in.py,Dir<Str>) whose keys are the names of the files and subdirectories in that directory. The contents of its files are strings, encoded as UTF-8. The methods of a $run(ursa.in.py,Dir<T>) are:
 
-* $run(ursa.in.py,get(name)) gives the contents of a file, as an $run(ursa.in.py,Option<Str>): $run(ursa.in.py,None) if there is no such file.
-* $run(ursa.in.py,dir(name)) gives a subdirectory, as a $run(ursa.in.py,Dir).
-* $run(ursa.in.py,set(name\, value)) writes a file or a whole subdirectory. The value is a $run(ursa.in.py,DirValue): an enum whose variants are $run(ursa.in.py,File {contents: Str}) and $run(ursa.in.py,Subdir {entries: Map<Str\, DirValue>}).
+* $run(ursa.in.py,get(name)) gives the contents of a file, as an $run(ursa.in.py,Option<T>): $run(ursa.in.py,None) if there is no such file.
+* $run(ursa.in.py,dir(name)) gives a subdirectory, as a $run(ursa.in.py,Dir<T>).
+* $run(ursa.in.py,set(name\, value)) writes a file or a whole subdirectory. The value is a $run(ursa.in.py,DirValue<T>): an enum whose variants are $run(ursa.in.py,File {contents: T}) and $run(ursa.in.py,Subdir {entries: Map<Str\, DirValue<T>>}).
 * $run(ursa.in.py,mkdir(name)) makes an empty subdirectory, and returns it.
 * $run(ursa.in.py,delete(name)) deletes a file or subdirectory.
 * $run(ursa.in.py,has(name)) and $run(ursa.in.py,isDir(name)) say whether a file or subdirectory exists, and whether it is a subdirectory.
 * $run(ursa.in.py,keys()) iterates over the names.
-* $run(ursa.in.py,toMap()) reads the whole directory, as a $run(ursa.in.py,Map<Str\, DirValue>).
+* $run(ursa.in.py,toMap()) reads the whole directory, as a $run(ursa.in.py,Map<Str\, DirValue<T>>).
+* $run(ursa.in.py,bytes()) gives a $run(ursa.in.py,Dir<Bytes>) for the same directory, whose files’ contents are [byte strings](</reference/index.html#bytes>).
 
 $run(ursabox.in.py){
 let root = fs("/tmp/example")
 root.set("hello", File {contents = "Hello, world!"})
 root.set("notes", Subdir {entries = {"todo": File {contents = "Write more Ursa"}}})
+}
+
+It is a run-time error to read a file as a string if it is not valid UTF-8. Use $run(ursa.in.py,bytes()) for binary files:
+
+$run(ursabox.in.py){
+let bin = fs("/tmp/example").bytes()
+bin.set("data", File {contents = b"\x00\xff"})
+bin.get("data").unwrapOr(b"").len() // value: 2
 }
