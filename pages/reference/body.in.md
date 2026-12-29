@@ -675,7 +675,7 @@ A trait can be used as a type only if its methods, and those of its super-traits
 
 <h4 id="type-aliases">Type aliases</h4>
 
-A $run(ursa.in.py,typealias) declaration gives another name to a type. It may have type parameters, but they cannot have bounds:
+A $run(ursa.in.py,typealias) declaration gives another name to a type. It may have type parameters:
 
 $run(ursabox.in.py){
 typealias Handler = fn(req: Str\, count: Num): Bool
@@ -683,6 +683,8 @@ typealias Table<V> = Map<Str\, List<V>>
 let handlers: List<Handler> = []
 let index: Table<Num> = {"primes": [2\, 3\, 5]}
 }
+
+The type parameters of an alias may have bounds, which are [checked](#type-bounds) wherever the alias is used. They must include the bounds that its type needs.
 
 An alias does not make a new type: it can be used wherever the type can, and the other way round. If an alias's type arguments are left out, they are inferred. An alias of a struct or enum may also be used in expressions:
 
@@ -762,6 +764,19 @@ Box {v = true}.show() // error: Bool does not implement Show
 }
 
 A struct may have only one $run(ursa.in.py,impl) of each trait. Struct inheritance is not supported.
+
+<h4 id="type-bounds">Bounds of type arguments</h4>
+
+The type parameters of a struct, enum or trait may have bounds too. They are checked wherever the type is given type arguments, so a type parameter used as one must have the bounds that the type needs. The $run(ursa.in.py,impl) that a type argument needs may come later in the block, so the members of a struct can have types that need its own $run(ursa.in.py,impl)s:
+
+$run(ursabox.in.py){
+struct Label<T: Show> { value: T }
+let f = fn(l: Label<Bool>): Num { 1 } // error: Bool does not implement Show
+let g = fn<T>(l: Label<T>): Num { 1 } // error: T does not implement Show
+let h = fn<T: Show>(l: Label<T>): Str { l.value.show() } // OK
+struct Tree { branches: List<Label<Tree>> }
+impl Show for Tree { show: fn(self) { "tree" } } // OK: Label<Tree> needs this
+}
 
 <h4 id="enums">Enums</h4>
 
