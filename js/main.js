@@ -1,9 +1,9 @@
 window.$ = require('jquery')
 import { globals, ArkTypedId, ArkVoid, ArkVoidTraitType, ArkStringTraitType, NativeFn, toJs } from '@ursalang/ursa/lib/ark/data'
 import { ArkAnyType } from '@ursalang/ursa/lib/ark/type'
-import { ArkState } from '@ursalang/ursa/lib/ark/interpreter'
-import { expToInst } from '@ursalang/ursa/lib/ark/flatten'
 import { serializeVal } from '@ursalang/ursa/lib/ark/serialize'
+import { arkToWasm, CompilerSession } from '@ursalang/ursa/lib/ark/wasm/compiler'
+import { WasmRunner } from '@ursalang/ursa/lib/ark/wasm/run'
 import { compile } from '@ursalang/ursa/lib/ursa/compiler'
 
 export function debounce(func, timeout) {
@@ -30,6 +30,10 @@ export async function highlightElement(id, lexer) {
   highlightWorker.postMessage({ highlight: { code: elem.textContent, lexer, formatter: 'html', outputDiv: id } })
 }
 
+// Programs are run by the browser's WebAssembly engine, which must be able to
+// suspend a program while it waits.
+const canRun = 'Suspending' in WebAssembly
+
 export function evaluate(name, getter) {
   const $input = $(`#${name}-input`)
   if (getter === undefined) {
@@ -38,7 +42,16 @@ export function evaluate(name, getter) {
   const $result = $(`#${name}-result`)
   const $output = $(`#${name}-output`)
 
+  let running
+
   return async function () {
+    if (!canRun) {
+      $result.html('<span class="ursa-error">Sorry, Ursa needs a newer browser: at least Chrome or Edge 137, Firefox 153, or Safari 27</span>')
+      return
+    }
+    // Stop the previous version of the program, if it is still running.
+    running?.abort()
+    const { signal } = running = new AbortController()
     let output = ''
     globals.set('print', new NativeFn([new ArkTypedId('obj', ArkAnyType)], ArkVoidTraitType, (obj) => {
       output += (obj === ArkVoid() ? 'void' : String(toJs(obj))) + '\n'
@@ -55,7 +68,9 @@ export function evaluate(name, getter) {
       const compiled = compile(getter(), undefined, undefined, { relaxed: true })
       // console.log(serializeVal(compiled))
       $output.text('')
-      const val = await new ArkState(expToInst(compiled)).run()
+      // Compile it like a line entered in interactive mode, as only those can be
+      // interrupted.
+      const val = await new WasmRunner().run(arkToWasm(compiled, new CompilerSession()), signal)
       $output.html(output.replace(/\n/g, '<br>'))
       // Like the CLI's interactive mode, don't show a result of void.
       if (val === ArkVoid()) {
@@ -65,6 +80,9 @@ export function evaluate(name, getter) {
         highlightElement($result.attr('id'), "json")
       }
     } catch (error) {
+      if (signal.aborted) {
+        return
+      }
       $result.html(`<span class="ursa-error">${error}</span`)
     }
   }
