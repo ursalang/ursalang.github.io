@@ -2,6 +2,22 @@
 
 A summary of the main events around and about Ursa.
 
+## 2026
+
+### 30 December 2026
+
+I have continued to find little time for Ursa, but in December 2026 a client paid for a Claude Max subscription that they wanted me to use, so I decided to try using as well to develop Ursa.
+
+I’m aware that use of LLMs is contentious; I’m uncomfortable about the resource usage of datacentres, and in particular that some of the costs are externalized: my subscription is not paying those affected by increased water and energy usage, or by the other inconveniences of living near a datacentre. This is something I’ll have to work out when I am paying for my own LLM usage; because having seen what it can do, I’m in no doubt that it’s a transformative tool: I have reached two major milestones since I started using Claude to help write Ursa, with another on the way.
+
+The other major source of ethical concern I see with the use of LLMs is about the attitude of the major companies developing it to intellectual property. I agree that these companies are accelerating the trend, already well advanced by social networks and other colossi of the internet, of grabbing much of the value of content under a régime that is progressively failing to reward creators even as the rewards are being spread more widely (which creates an illusion that they’re being democratized).
+
+However, Ursa is libre software, and I have no problem with LLMs training on such software and being used to improve it. Indeed, that’s exactly the sort of thing we *should* be doing with this technology. Where the models are being inappropriately trained on code and other materials that are not under libre licenses, that should of course be challenged and prevented; and it’s hard to do. But I do not believe that is happening on a large scale with software (as it seems to be in other creative domains), mostly because such infringement was in my experience rare *before* the widespread use of LLMs—and when it did occur, it was chiefly to the detriment of large corporations that can look after themselves. Put simply, software whose source is freely available is rarely licensed in a way that would make its use for LLM training unethical.
+
+I hope to progress to using ethically-trained LLMs running locally, so that I can see what the model has been trained on, and I’m paying both the actual bills (hardware and electricity, in practice) and any other externalities (noise, heat etc.). Beyond that, I’m less worried about the remaining concerns I’ve seen expressed, such as the effects on the practice of programming. I’ve been happy to progress from writing assembly language for 8-bit home computers to high-level code for the incredibly powerful machines we enjoy today, and as long as we enjoy them I don’t see why the power of the tools we use, and the level of abstraction at which we work, shouldn’t continue to increase.
+
+It might seem odd to continue working on programming languages under the circumstances, but I’ll continue to think about that!
+
 ## 2025
 
 ### 19 July 2025
