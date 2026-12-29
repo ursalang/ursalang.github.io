@@ -160,21 +160,21 @@ b"\xff".toStr().isNone() // value: true
 
 <h3 id="list">List</h3>
 
-Lists of arbitrary-typed values.
+Lists of values, which must all have the same type. (In relaxed mode, they may have different types.)
 
 List literals are written between square brackets, with list items separated by commas:
 
 $run(ursabox.in.py){
 [1\, 2\, 3]
-[4\, "hello"\, false]
+["hello"\, "goodbye"]
 }
 
 Lists may be indexed (indices start at 0) and their length taken:
 
 $run(ursabox.in.py){
 [1\, 2\, 3].get(1) // 2
-[1\, 2\, 3].set(1, 4) // [1, 4, 2]
-[1\, 2].length // 2
+[1\, 2\, 3].set(1\, 4) // [1, 4, 3]
+[1\, 2].len() // 2
 }
 
 Lists have the following methods:
@@ -197,13 +197,13 @@ for e in [1\, 2\, 3].iter() { print(e) }
 
 <h3 id="map">Map</h3>
 
-Maps with arbitrary-types keys and values.
+Maps from keys to values. The keys must all have the same type, and so must the values. (In relaxed mode, they may have different types.)
 
 Map literals are written between braces, with the key and value separated by a colon, and key–value pairs separated by commas:
 
 $run(ursabox.in.py){
 {"a": 1\, "b": 2\, "c": 3}
-{1: "a"\, 2: "hello"\, [1\, 2\, 3]: false}
+{1: "a"\, 2: "hello"}
 }
 
 Maps may be indexed. Note the final example: two lists with identical contents are not the same value!
@@ -211,8 +211,8 @@ Maps may be indexed. Note the final example: two lists with identical contents a
 $run(ursabox.in.py){
 {"a": 1\, "b": 2\, "c": 3}.get("a") // Some {value = 1}
 {"a": 1\, "b": 2\, "c": 3}.get("d") // None
-{1: "a"\, "hello": 2\, [1\, 2\, 3]: false}.set("hello", "goodbye") // {1: "a"\, "hello": "goodbye", [1\, 2\, 3]: false}
-{1: "a"\, "hello": 2\, [1\, 2\, 3]: false}.set([1\, 2\, 3], "goodbye") // N.B.
+{1: "a"\, 2: "hello"}.set(2\, "goodbye") // {1: "a"\, 2: "goodbye"}
+{[1\, 2\, 3]: "a"}.get([1\, 2\, 3]) // None
 }
 
 The following methods are available:
@@ -396,13 +396,40 @@ if false {1} else if false {2} else {3} // value: 3
 The short-circuit boolean operators $run(ursa.in.py,and) and $run(ursa.in.py,or) are also provided. $run(ursa.in.py,and) evaluates its right-hand operand only if its left-hand operand is true. $run(ursa.in.py,or) evaluates its right-hand operand only if its left-hand operand is false:
 
 $run(ursabox.in.py){
-true and 2  // value: 2
-false and 2 // value: false
-false or 2  // value: 2
-true or 2   // value: true
+true and false // value: false
+false and true // value: false
+false or true  // value: true
+true or false  // value: true
 }
 
-For now, values are considered to be true or false as they would be in JavaScript; in future, only boolean values will be allowed.
+The condition of an $run(ursa.in.py,if), and the operands of $run(ursa.in.py,and) and $run(ursa.in.py,or), must be of type $run(ursa.in.py,Bool).
+
+<h4 id="used-values">Used and discarded values</h4>
+
+When the value of an $run(ursa.in.py,if) is used, its branches must have the same type. When its value is discarded, they may have different types:
+
+$run(ursabox.in.py){
+let n = 3
+let size = if n > 2 {"big"} else {"small"} // OK: both are Str
+if n > 2 {size} else {n} // OK: the value is discarded
+let bad = if n > 2 {"big"} else {0} // error: Str and Num
+}
+
+The same is true of the arms of a [$run(ursa.in.py,match)](#match).
+
+The following values are discarded:
+
+* the value of an expression in a sequence, other than the last
+* the value of the body of a [loop](#loops) or a [generator](#generators)
+* the value of the block of an $run(ursa.in.py,if) without an $run(ursa.in.py,else), even if the value of the $run(ursa.in.py,if) itself is used
+* the values of the branches of an $run(ursa.in.py,if), or the arms of a $run(ursa.in.py,match), whose own value is discarded
+
+Other values are used. In particular, these are:
+
+* the value of the last expression of a function body, even if the function's return type is $run(ursa.in.py,Void)
+* the value that initializes a constant or variable
+* the value of an argument of a function
+* the value of the last expression at the top level of a program, because the REPL prints it
 
 <h3 id="loops">Loops</h3>
 
@@ -821,7 +848,7 @@ let area = fn(s: Shape): Num {
 area(Shape.Rect {width = 3; height = 2}) // value: 6
 }
 
-The arms of a $run(ursa.in.py,match) must cover every variant, or end with $run(ursa.in.py,else); in relaxed mode, a value that matches no arm is a run-time error. An arm that can never match, because its variant is matched by an earlier arm, or it comes after $run(ursa.in.py,else), is an error, as is an $run(ursa.in.py,else) arm when every variant is already matched. As with $run(ursa.in.py,if), when the value of a $run(ursa.in.py,match) is used, all its arms must have the same type.
+The arms of a $run(ursa.in.py,match) must cover every variant, or end with $run(ursa.in.py,else); in relaxed mode, a value that matches no arm is a run-time error. An arm that can never match, because its variant is matched by an earlier arm, or it comes after $run(ursa.in.py,else), is an error, as is an $run(ursa.in.py,else) arm when every variant is already matched. As with $run(ursa.in.py,if), when the value of a $run(ursa.in.py,match) is [used](#used-values), all its arms must have the same type.
 
 When the value matched is a variable that is not $run(ursa.in.py,var), or a member of one that is not $run(ursa.in.py,var), each arm may also read the members of its variant from the variable (see below):
 
