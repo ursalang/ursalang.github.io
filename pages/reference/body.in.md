@@ -79,6 +79,7 @@ It has the following methods:
 * $run(ursa.in.py,equals)
 * $run(ursa.in.py,notEquals)
 * $run(ursa.in.py,toString)
+* $run(ursa.in.py,toFixed(digits)) returns a string giving the number with exactly $run(ursa.in.py,digits) digits after the decimal point. It is a run-time error if $run(ursa.in.py,digits) is not a whole number from 0 to 100.
 * $run(ursa.in.py,pos)
 * $run(ursa.in.py,neg)
 * $run(ursa.in.py,bitwiseNot)
@@ -117,12 +118,20 @@ Strings have the following methods available as [operators](#operators):
 * $run(ursa.in.py,add) (concatenation)
 * $run(ursa.in.py,equals)
 * $run(ursa.in.py,notEquals)
+* $run(ursa.in.py,lt)
+* $run(ursa.in.py,leq)
+* $run(ursa.in.py,gt)
+* $run(ursa.in.py,geq)
+
+Strings are compared by the values of their UTF-16 code units, so all the capital letters from A to Z come before the small letters.
 
 The following methods are also available:
 
 * $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th character of the string (0-indexed). It is a run-time error if $run(ursa.in.py,n) is not a valid index.
 * $run(ursa.in.py,iter()) returns an iterator for the characters of the string. 
 * $run(ursa.in.py,split(sep)) returns a list of sub-strings separated by the string $run(ursa.in.py,sep).
+* $run(ursa.in.py,padStart(width[\, pad])) returns the string with copies of the string $run(ursa.in.py,pad) added at the start to make its length $run(ursa.in.py,width). If $run(ursa.in.py,pad) is omitted, spaces are added. A string that is already long enough is not changed.
+* $run(ursa.in.py,padEnd(width[\, pad])) is the same, but adds to the end of the string.
 * $run(ursa.in.py,toBytes()) returns the UTF-8 encoding of the string, as [Bytes](#bytes).
 
 <h3 id="bytes">Bytes</h3>
@@ -148,7 +157,7 @@ The following methods are also available:
 
 * $run(ursa.in.py,len()) returns the number of bytes.
 * $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th byte (0-indexed), as a number. It is a run-time error if $run(ursa.in.py,n) is not a valid index.
-* $run(ursa.in.py,slice(from\, to)) returns the bytes from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive.
+* $run(ursa.in.py,slice([from[\, to]])) returns the bytes from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. The arguments may be omitted, as for a [list](#list).
 * $run(ursa.in.py,iter()) returns an iterator for the bytes, as numbers.
 * $run(ursa.in.py,toStr()) decodes the bytes as UTF-8. It returns an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,None) if they are not valid UTF-8.
 
@@ -184,9 +193,9 @@ Lists have the following methods:
 * $run(ursa.in.py,set(n, v)) sets the $run(ursa.in.py,n)th element of the list to value $run(ursa.in.py,v). The list must already contain at least $run(ursa.in.py,n) values; otherwise, it is a run-time error.
 * $run(ursa.in.py,push(v)) adds the value $run(ursa.in.py,v) to the end of the list.
 * $run(ursa.in.py,pop()) removes the last value from the list, and returns it as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,Some {value}), or $run(ursa.in.py,None) if the list is empty.
-* $run(ursa.in.py,slice([from[, to]])) returns a new list consisting of the items from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. If ${to} is omitted, items to the end of the original list are included in the new one. If $run(ursa.in.py,from) is also omitted, the entire list is copied.
+* $run(ursa.in.py,slice([from[\, to]])) returns a new list consisting of the items from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. If $run(ursa.in.py,to) is omitted, items to the end of the original list are included in the new one. If $run(ursa.in.py,from) is also omitted, the entire list is copied.
 * $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives the list elements in order.
-* $run(ursa.in.py,sorted()) returns a new list with the elements sorted in ascending order.
+* $run(ursa.in.py,sorted()) returns a new list with the elements sorted in ascending order. Numbers are sorted numerically; other values are sorted as strings.
 * $run(ursa.in.py,join(sep)) returns a string consisting of the elements of the list separated by the string $run(ursa.in.py,sep).
 
 Here is an example that uses $run(ursa.in.py,iter):
