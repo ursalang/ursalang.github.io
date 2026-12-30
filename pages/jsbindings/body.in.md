@@ -10,6 +10,12 @@ $run(ursa.in.py,use js) offers a generic interface to JavaScript globals. $run(u
 
 $run(ursa.in.py,use jslib) offers a generic interface to JavaScript libraries. $run(ursa.in.py,use jslib.foo) imports the library `foo` and binds it to the identifier $run(ursa.in.py,foo).
 
+## Numbers
+
+A JavaScript number always becomes a $run(ursa.in.py,Float), and a `BigInt` becomes a $run(ursa.in.py,Num). (See [Number](</reference/index.html#numbers>).) So, a function that JavaScript calls with numbers must take $run(ursa.in.py,Float)s; use $run(ursa.in.py,toNum) to convert them.
+
+Both a $run(ursa.in.py,Float) and a $run(ursa.in.py,Num) become JavaScript numbers. It is a run-time error if a JavaScript number cannot have the exact value of a $run(ursa.in.py,Num), as for $run(ursa.in.py,1 / 3): use $run(ursa.in.py,toFloat) first.
+
 ## Byte arrays
 
 A JavaScript `Uint8Array` (including a Node `Buffer`) becomes a copy of it as $run(ursa.in.py,Bytes), and $run(ursa.in.py,Bytes) become a `Uint8Array`.

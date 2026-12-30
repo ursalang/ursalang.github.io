@@ -17,10 +17,11 @@ Ursa comes with some built-in definitions:
 
 ## Math
 
-The following basic constants and functions are available:
+The following basic constants and functions are available. They all use the type [$run(ursa.in.py,Float)](</reference/index.html#numbers>):
 
 * $run(ursa.in.py,sqrt(x)) the square root function
 * $run(ursa.in.py,pi) the value of π, 3.14159…
+* $run(ursa.in.py,infinity) infinity
 * $run(ursa.in.py,exp(x)) the exponential function
 * $run(ursa.in.py,log(x)) the natural logarithm function
 * $run(ursa.in.py,sin(x)) the sine function

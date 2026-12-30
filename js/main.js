@@ -1,5 +1,5 @@
 window.$ = require('jquery')
-import { globals, ArkTypedId, ArkVoid, ArkVoidTraitType, ArkStringTraitType, NativeFn, toJs } from '@ursalang/ursa/lib/ark/data'
+import { globals, ArkNumberVal, ArkTypedId, ArkVoid, ArkVoidTraitType, ArkStringTraitType, NativeFn, toDisplay } from '@ursalang/ursa/lib/ark/data'
 import { ArkAnyType } from '@ursalang/ursa/lib/ark/type'
 import { serializeVal } from '@ursalang/ursa/lib/ark/serialize'
 import { arkToWasm, CompilerSession } from '@ursalang/ursa/lib/ark/wasm/compiler'
@@ -58,11 +58,11 @@ export function evaluate(name, getter) {
     const { signal } = running = new AbortController()
     let output = ''
     globals.set('print', new NativeFn([new ArkTypedId('obj', ArkAnyType)], ArkVoidTraitType, (obj) => {
-      output += (obj === ArkVoid() ? 'void' : String(toJs(obj))) + '\n'
+      output += (obj === ArkVoid() ? 'void' : String(toDisplay(obj))) + '\n'
       return ArkVoid()
     }))
     globals.set('write', new NativeFn([new ArkTypedId('str', ArkStringTraitType)], ArkVoidTraitType, (str) => {
-      output += toJs(str)
+      output += str.val
       return ArkVoid()
     }))
 
@@ -80,7 +80,9 @@ export function evaluate(name, getter) {
       if (val === ArkVoid()) {
         $result.text('')
       } else {
-        $result.html(`<pre>${escapeHtml(serializeVal(val))}</pre>`)
+        // Show a number as a program would print it, not as Ark JSON.
+        const shown = val instanceof ArkNumberVal ? val.val.toString() : serializeVal(val)
+        $result.html(`<pre>${escapeHtml(shown)}</pre>`)
         highlightElement($result.attr('id'), "json")
       }
     } catch (error) {

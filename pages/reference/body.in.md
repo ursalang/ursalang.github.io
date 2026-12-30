@@ -62,24 +62,41 @@ This consists of the constants $run(ursa.in.py,true) and $run(ursa.in.py,false).
 
 These are also available as [operators](#operators).
 
-### Number
+<h3 id="numbers">Number</h3>
 
-For now, floating point. Later, integers of various sizes will be distinguished from floating point.
+There are two types of number: $run(ursa.in.py,Num), whose values are exact, and $run(ursa.in.py,Float), whose values are approximate, but take a fixed amount of time and memory.
 
-For now, only decimal numbers are permitted, with an optional decimal point and fractional part (no exponent notation). Later, hexadecimal and binary will also be supported, as well as exponent notation.
+#### Num
+
+A $run(ursa.in.py,Num) is any whole number or fraction, of any size. Arithmetic is exact:
 
 $run(ursabox.in.py){
-3
+0.1 + 0.2 == 0.3 // value: true
+1 / 3 // value: 1/3
+1 / 3 * 3 // value: 1
+2 ** 100 // value: 1267650600228229401496703205376
+}
+
+Numbers can be written in decimal, optionally with a fractional part and an exponent, or, for whole numbers, in hexadecimal or binary:
+
+$run(ursabox.in.py){
 42
 -1
+0.25
+1.5e-3 // value: 0.0015
+0xff // value: 255
+0b101 // value: 5
 }
 
 It has the following methods:
 
 * $run(ursa.in.py,equals)
 * $run(ursa.in.py,notEquals)
-* $run(ursa.in.py,toString)
-* $run(ursa.in.py,toFixed(digits)) returns a string giving the number with exactly $run(ursa.in.py,digits) digits after the decimal point. It is a run-time error if $run(ursa.in.py,digits) is not a whole number from 0 to 100.
+* $run(ursa.in.py,toString) returns the number as a string: a decimal if that is exact, as in $run(ursa.in.py,"0.125"), and otherwise a fraction, as in $run(ursa.in.py,"1/3").
+* $run(ursa.in.py,toFixed(digits)) returns a string giving the number, rounded to $run(ursa.in.py,digits) digits after the decimal point. It is a run-time error if $run(ursa.in.py,digits) is not a whole number from 0 to 100.
+* $run(ursa.in.py,toFloat) returns the nearest $run(ursa.in.py,Float).
+* $run(ursa.in.py,isWhole) says whether the number is a whole number.
+* $run(ursa.in.py,floor) rounds down to a whole number, $run(ursa.in.py,ceil) rounds up, $run(ursa.in.py,trunc) rounds towards zero, and $run(ursa.in.py,round) rounds to the nearest, or, halfway between two, away from zero.
 * $run(ursa.in.py,pos)
 * $run(ursa.in.py,neg)
 * $run(ursa.in.py,bitwiseNot)
@@ -98,9 +115,39 @@ It has the following methods:
 * $run(ursa.in.py,bitwiseXor)
 * $run(ursa.in.py,shiftLeft)
 * $run(ursa.in.py,shiftRight)
-* $run(ursa.in.py,shiftRightArith)
 
-These are also available as [operators](#operators).
+The methods that have no description are also available as [operators](#operators).
+
+It is a run-time error to divide by zero, or to raise a number to a power that is not a whole number. The bitwise operations need whole numbers, and treat a negative number as if it had an unlimited number of 1 bits on the left.
+
+The remainder of a division has the same sign as the number that is divided.
+
+#### Float
+
+A $run(ursa.in.py,Float) is a 64-bit floating-point number, as in many other languages. As well as numbers, there are infinities, and values that are “not a number” (NaN), which are the results of operations such as dividing zero by zero.
+
+Use $run(ursa.in.py,Float) instead of $run(ursa.in.py,Num) for:
+
+* square roots, logarithms, trigonometry and so on: the [mathematical functions](</stdlib/index.html#math>) take and return $run(ursa.in.py,Float)s;
+* long calculations with fractions. The numerator and denominator of a $run(ursa.in.py,Num) can get longer at each step: for example, repeatedly squaring a fraction doubles their length each time, and the program soon becomes very slow.
+
+A number in a program is a $run(ursa.in.py,Float) if one is needed there; otherwise, it is a $run(ursa.in.py,Num). No other values are converted automatically: use $run(ursa.in.py,toFloat) and $run(ursa.in.py,toNum).
+
+$run(ursabox.in.py){
+let x: Float = 2
+x / 3 // value: 0.6666666666666666
+let n = 2
+n.toFloat() * x // value: 4
+sqrt(n) // error: a Num is not a Float
+}
+
+$run(ursa.in.py,Float) has the same methods as $run(ursa.in.py,Num), except for $run(ursa.in.py,toFloat), $run(ursa.in.py,isWhole) and the bitwise operations, and $run(ursa.in.py,toFixed) still takes a $run(ursa.in.py,Num). Also:
+
+* $run(ursa.in.py,toNum) returns the exact value as a $run(ursa.in.py,Num). It is a run-time error if the value is infinite or NaN.
+* $run(ursa.in.py,isNan) says whether the value is NaN.
+* $run(ursa.in.py,isFinite) says whether the value is neither infinite nor NaN.
+
+It is a run-time error to compare a NaN with anything, even with $run(ursa.in.py,==).
 
 <h3 id="string">String</h3>
 
@@ -265,7 +312,7 @@ $run(ursabox.in.py){
 let inc = fn(x: Num): Num { x + 1 }
 }
 
-The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
+The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
 
 Constants and variables may also be annotated, as may any expression, if the expression and its annotation are put in parentheses:
 
@@ -371,8 +418,7 @@ The following operators are available. They are given in decreasing order of pre
 * $run(ursa.in.py,^) bitwise exclusive-or
 * $run(ursa.in.py,|) bitwise or
 * $run(ursa.in.py,<<) left shift
-* $run(ursa.in.py,>>) arithmetic right shift
-* $run(ursa.in.py,>>>) logical right shift
+* $run(ursa.in.py,>>) right shift
 
 ### Assignments
 
@@ -747,7 +793,7 @@ Fraction {num = 1; den = 2} == Fraction {num = 2; den = 4} // value: true
 Fraction {num = 1; den = 2} != Fraction {num = 1; den = 3} // value: true
 }
 
-Only values of the same type can be compared; in relaxed mode, values of different types are not equal, and $run(ursa.in.py,equals) is not called to compare them. $run(ursa.in.py,!=) is always the opposite of $run(ursa.in.py,==). The types $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num) and $run(ursa.in.py,Str) already implement $run(ursa.in.py,Eq).
+Only values of the same type can be compared; in relaxed mode, values of different types are not equal, and $run(ursa.in.py,equals) is not called to compare them. $run(ursa.in.py,!=) is always the opposite of $run(ursa.in.py,==). The types $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float) and $run(ursa.in.py,Str) already implement $run(ursa.in.py,Eq).
 
 #### Implementing traits for built-in types
 
@@ -760,7 +806,7 @@ impl Show for Str { show: fn(self) { "string " + self } }
 3.show() // value: "number 3"
 }
 
-This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
+This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
 
 #### Generic structs and traits
 
