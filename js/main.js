@@ -34,6 +34,10 @@ export async function highlightElement(id, lexer) {
 // suspend a program while it waits.
 const canRun = 'Suspending' in WebAssembly
 
+function escapeHtml(text) {
+  return $('<div>').text(text).html()
+}
+
 export function evaluate(name, getter) {
   const $input = $(`#${name}-input`)
   if (getter === undefined) {
@@ -71,19 +75,19 @@ export function evaluate(name, getter) {
       // Compile it like a line entered in interactive mode, as only those can be
       // interrupted.
       const val = await new WasmRunner().run(arkToWasm(compiled, new CompilerSession()), signal)
-      $output.html(output.replace(/\n/g, '<br>'))
+      $output.html(escapeHtml(output).replace(/\n/g, '<br>'))
       // Like the CLI's interactive mode, don't show a result of void.
       if (val === ArkVoid()) {
         $result.text('')
       } else {
-        $result.html(`<pre>${serializeVal(val)}</pre>`)
+        $result.html(`<pre>${escapeHtml(serializeVal(val))}</pre>`)
         highlightElement($result.attr('id'), "json")
       }
     } catch (error) {
       if (signal.aborted) {
         return
       }
-      $result.html(`<span class="ursa-error">${error}</span`)
+      $result.html(`<span class="ursa-error">${escapeHtml(error)}</span>`)
     }
   }
 }
