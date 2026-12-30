@@ -21,6 +21,7 @@ module.exports = {
     ],
     resolve: {
         alias: {
+            child_process: false,
             fs: false
         }
     }

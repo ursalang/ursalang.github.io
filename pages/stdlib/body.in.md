@@ -56,6 +56,7 @@ The function $run(ursa.in.py,fs) provides basic access to the file system. Calli
 * $run(ursa.in.py,has(name)) and $run(ursa.in.py,isDir(name)) say whether a file or subdirectory exists, and whether it is a subdirectory.
 * $run(ursa.in.py,keys()) iterates over the names.
 * $run(ursa.in.py,toMap()) reads the whole directory, as a $run(ursa.in.py,Map<Str\, DirValue<T>>).
+* $run(ursa.in.py,path()) gives the absolute path of the directory, as a $run(ursa.in.py,Str).
 * $run(ursa.in.py,bytes()) gives a $run(ursa.in.py,Dir<Bytes>) for the same directory, whose files’ contents are [byte strings](</reference/index.html#bytes>).
 
 $run(ursabox.in.py){
@@ -70,4 +71,12 @@ $run(ursabox.in.py){
 let bin = fs("/tmp/example").bytes()
 bin.set("data", File {contents = b"\x00\xff"})
 bin.get("data").unwrapOr(b"").len() // value: 2
+}
+
+The function $run(ursa.in.py,tempDir()) makes an empty directory in the system’s directory for temporary files, and returns it as a $run(ursa.in.py,Dir<Str>). The directory and its contents are deleted when the task that made it ends: for a program that does not use $run(ursa.in.py,launch), that is when the program ends, even if it is stopped by an error or by Ctrl-C. In interactive mode, a directory made at the top level lasts until the end of the session. It is a run-time error to use a directory that has been deleted.
+
+$run(ursabox.in.py){
+let work = tempDir()
+work.set("draft", File {contents = "Once upon a time"})
+fs(work.path()).has("draft") // value: true
 }
