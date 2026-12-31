@@ -14,7 +14,7 @@ $run(ursa.in.py,use jslib) offers a generic interface to JavaScript libraries. $
 
 A JavaScript number always becomes a $run(ursa.in.py,Float), and a `BigInt` becomes a $run(ursa.in.py,Num). (See [Number](</reference/index.html#numbers>).) So, a function that JavaScript calls with numbers must take $run(ursa.in.py,Float)s; use $run(ursa.in.py,toNum) to convert them.
 
-Both a $run(ursa.in.py,Float) and a $run(ursa.in.py,Num) become JavaScript numbers. It is a run-time error if a JavaScript number cannot have the exact value of a $run(ursa.in.py,Num), as for $run(ursa.in.py,1 / 3): use $run(ursa.in.py,toFloat) first.
+All types of number become JavaScript numbers. It is a run-time error if a JavaScript number cannot have the exact value of a $run(ursa.in.py,Num), as for $run(ursa.in.py,1 / 3), or of an $run(ursa.in.py,Int64) or $run(ursa.in.py,UInt64): use $run(ursa.in.py,toFloat) first.
 
 ## Byte arrays
 
