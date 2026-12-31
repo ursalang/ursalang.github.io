@@ -66,7 +66,7 @@ The method $run(ursa.in.py,toString()) returns $run(ursa.in.py,"true") or $run(u
 
 <h3 id="numbers">Number</h3>
 
-There are two main types of number: $run(ursa.in.py,Num), whose values are exact, and $run(ursa.in.py,Float), whose values are approximate, but take a fixed amount of time and memory. There are also [sized numbers](#sized-numbers), such as $run(ursa.in.py,Int32).
+There are two main types of number: $run(ursa.in.py,Num), whose values are exact, and $run(ursa.in.py,Float), whose values are approximate, but take a fixed amount of time and memory. There are also [sized numbers](#sized-numbers), such as $run(ursa.in.py,Int32), and [complex numbers](#complex).
 
 #### Num
 
@@ -192,6 +192,34 @@ let b: Int32 = -1
 b >> 28 // value: -1
 b >>> 28 // value: 15
 }
+
+<h4 id="complex">Complex numbers</h4>
+
+The type $run(ursa.in.py,Complex<T>) is of complex numbers whose real and imaginary parts are of type $run(ursa.in.py,T): usually $run(ursa.in.py,Num), for exact arithmetic, or $run(ursa.in.py,Float), but they may be of any type that has [arithmetic](#arithmetic), such as $run(ursa.in.py,Int32). An imaginary number is written as a decimal number followed by $run(ursa.in.py,i):
+
+$run(ursabox.in.py){
+let z = 3 + 4i // z is a Complex<Num>
+z * z // value: -7 + 24i
+1 / z // value: 0.12 - 0.16i
+z.re + z.im // value: 7
+}
+
+Like other numbers in a program, imaginary numbers take their type from their context, and a number in a program is a complex number if one is needed there. Other values are not converted, so make a complex number from its parts with a struct literal:
+
+$run(ursabox.in.py){
+let w: Complex<Float> = 3 + 4i
+w.abs() // value: 5
+let x = 3
+x + 4i // error: a Num is not a Complex<Num>
+Complex {re = x; im = 4} // value: 3 + 4i
+}
+
+$run(ursa.in.py,Complex) is a [struct](#structs) with members $run(ursa.in.py,re) and $run(ursa.in.py,im). It has the operators $run(ursa.in.py,+), $run(ursa.in.py,-), $run(ursa.in.py,*), $run(ursa.in.py,/), $run(ursa.in.py,==) and $run(ursa.in.py,!=), but not the others: in particular, complex numbers have no order. It also has the following methods:
+
+* $run(ursa.in.py,conj) returns the complex conjugate.
+* $run(ursa.in.py,norm) returns the square of the absolute value, as a $run(ursa.in.py,T).
+* $run(ursa.in.py,toString) returns the number as a string, as in $run(ursa.in.py,"3 + 4i").
+* $run(ursa.in.py,abs) returns the absolute value, and $run(ursa.in.py,arg) the angle in radians, from −π to π. They are only for $run(ursa.in.py,Complex<Float>).
 
 <h3 id="string">String</h3>
 
@@ -879,6 +907,35 @@ Fraction {num = 1; den = 2} != Fraction {num = 1; den = 3} // value: true
 }
 
 Only values of the same type can be compared; in relaxed mode, values of different types are not equal, and $run(ursa.in.py,equals) is not called to compare them. $run(ursa.in.py,!=) is always the opposite of $run(ursa.in.py,==). The types $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float) and $run(ursa.in.py,Str) already implement $run(ursa.in.py,Eq).
+
+<h4 id="arithmetic">Arithmetic</h4>
+
+The built-in trait $run(ursa.in.py,Arith) is implemented by the types that have arithmetic: all the types of [number](#numbers). As the bound of a type parameter, it allows a function to work on any of them:
+
+$run(ursabox.in.py){
+let sum = fn<T: Arith>(l: List<T>\, zero: T): T {
+    var total = zero
+    for x in l.iter() { total := total + x }
+    total
+}
+sum([1\, 2\, 3]\, 0) // value: 6
+sum([1i\, 2]\, 0) // value: 2 + 1i
+}
+
+A type may define its own arithmetic by implementing $run(ursa.in.py,Arith), for which it must also implement $run(ursa.in.py,Eq). The trait has the methods $run(ursa.in.py,add), $run(ursa.in.py,sub), $run(ursa.in.py,mul), $run(ursa.in.py,div) and $run(ursa.in.py,neg), which are used by the operators $run(ursa.in.py,+), $run(ursa.in.py,-), $run(ursa.in.py,*), $run(ursa.in.py,/) and unary $run(ursa.in.py,-):
+
+$run(ursabox.in.py){
+struct Mod7 { n: Num }
+impl Eq for Mod7 { equals: fn(self\, other) { self.n == other.n } }
+impl Arith for Mod7 {
+    neg: fn(self) { Mod7 {n = (7 - self.n) % 7} }
+    add: fn(self\, right) { Mod7 {n = (self.n + right.n) % 7} }
+    sub: fn(self\, right) { self + -right }
+    mul: fn(self\, right) { Mod7 {n = self.n * right.n % 7} }
+    div: fn(self\, right) { Mod7 {n = self.n * right.n ** 5 % 7} }
+}
+(Mod7 {n = 3} / Mod7 {n = 5}).n // value: 2
+}
 
 #### Implementing traits for built-in types
 
