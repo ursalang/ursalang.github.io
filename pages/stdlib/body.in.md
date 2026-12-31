@@ -14,6 +14,8 @@ Ursa comes with some built-in definitions:
 
 * $run(ursa.in.py,print) prints the given value to the output.
 * $run(ursa.in.py,debug) dumps debugging information about the given value to the output.
+* $run(ursa.in.py,write(s)) prints the string $run(ursa.in.py,s), without starting a new line after it.
+* $run(ursa.in.py,writeError(s)) is the same, but writes to standard error.
 
 ## Input
 
@@ -42,6 +44,11 @@ The following basic constants and functions are available. They all use the type
 * $run(ursa.in.py,sin(x)) the sine function
 * $run(ursa.in.py,cos(x)) the cosine function
 * $run(ursa.in.py,tan(x)) the tangent function
+* $run(ursa.in.py,asin(x)), $run(ursa.in.py,acos(x)) and $run(ursa.in.py,atan(x)) the inverses of the sine, cosine and tangent functions
+* $run(ursa.in.py,atan2(y\, x)) the angle from the positive x axis to the point (x, y), from −π to π
+* $run(ursa.in.py,sinh(x)), $run(ursa.in.py,cosh(x)) and $run(ursa.in.py,tanh(x)) the hyperbolic sine, cosine and tangent functions
+
+Angles are in radians.
 
 ## Random numbers
 
@@ -66,6 +73,28 @@ $run(ursa.in.py,repeat(n\, x)) returns a list of $run(ursa.in.py,n) copies of th
 
 The [generator](</reference/index.html#generators>) $run(ursa.in.py,range) is provided. $run(ursa.in.py,range(n)) generates the integers from 0 to $run(ursa.in.py,n - 1).
 
+## Time
+
+* $run(ursa.in.py,sleep(ms)) waits for the given number of milliseconds.
+* $run(ursa.in.py,now()) returns the time in milliseconds since the start of 1970 (UTC), as a $run(ursa.in.py,Num).
+* $run(ursa.in.py,clock()) returns a time in milliseconds, as a $run(ursa.in.py,Float), for measuring how long something takes. It is more precise than $run(ursa.in.py,now()), and is not affected if the computer’s clock is changed. Only the difference between two such times is meaningful.
+
+$run(ursabox.in.py){
+let start = clock()
+sleep(100)
+clock() - start // a little more than 100
+}
+
+## System
+
+* $run(ursa.in.py,exit(status)) ends the program with the given exit status, a whole number from 0 to 255. By convention, 0 means success. In interactive mode, it ends the session.
+* $run(ursa.in.py,env(name)) returns the value of an environment variable, as an [$run(ursa.in.py,Option<Str>)](#option-and-result): $run(ursa.in.py,None) if it is not set.
+* $run(ursa.in.py,hostname()) returns the name of the computer.
+* $run(ursa.in.py,isTerminal(n)) says whether standard input (if $run(ursa.in.py,n) is 0), standard output (1) or standard error (2) is a terminal.
+* $run(ursa.in.py,terminalSize()) returns a list of the numbers of columns and rows of the terminal, as an [$run(ursa.in.py,Option<List<Num>>)](#option-and-result): $run(ursa.in.py,None) if standard output is not a terminal.
+
+In a web browser, $run(ursa.in.py,exit) is a run-time error, there are no environment variables, and nothing is a terminal.
+
 ## Option and Result
 
 Two generic [enums](</reference/index.html#enums>) are built in:
@@ -86,8 +115,11 @@ The function $run(ursa.in.py,fs) provides basic access to the file system. Calli
 * $run(ursa.in.py,get(name)) gives the contents of a file, as an $run(ursa.in.py,Option<T>): $run(ursa.in.py,None) if there is no such file.
 * $run(ursa.in.py,dir(name)) gives a subdirectory, as a $run(ursa.in.py,Dir<T>).
 * $run(ursa.in.py,set(name\, value)) writes a file or a whole subdirectory. The value is a $run(ursa.in.py,DirValue<T>): an enum whose variants are $run(ursa.in.py,File {contents: T}) and $run(ursa.in.py,Subdir {entries: Map<Str\, DirValue<T>>}).
+* $run(ursa.in.py,lines(name)) iterates over the lines of a file, without the characters that end them, as values of type $run(ursa.in.py,T). Unlike $run(ursa.in.py,get), it does not read the whole file at once. It is a run-time error if there is no such file.
 * $run(ursa.in.py,mkdir(name)) makes an empty subdirectory, and returns it.
 * $run(ursa.in.py,delete(name)) deletes a file or subdirectory.
+* $run(ursa.in.py,rename(from\, to)) changes the name of a file or subdirectory, replacing any that already has the new name.
+* $run(ursa.in.py,modified(name)) gives the time when a file or subdirectory was last changed, in milliseconds since the start of 1970 (UTC), as an $run(ursa.in.py,Option<Num>): $run(ursa.in.py,None) if there is none.
 * $run(ursa.in.py,has(name)) and $run(ursa.in.py,isDir(name)) say whether a file or subdirectory exists, and whether it is a subdirectory.
 * $run(ursa.in.py,keys()) iterates over the names.
 * $run(ursa.in.py,toMap()) reads the whole directory, as a $run(ursa.in.py,Map<Str\, DirValue<T>>).
