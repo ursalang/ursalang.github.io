@@ -62,6 +62,8 @@ This consists of the constants $run(ursa.in.py,true) and $run(ursa.in.py,false).
 
 These are also available as [operators](#operators).
 
+The method $run(ursa.in.py,toString()) returns $run(ursa.in.py,"true") or $run(ursa.in.py,"false").
+
 <h3 id="numbers">Number</h3>
 
 There are two types of number: $run(ursa.in.py,Num), whose values are exact, and $run(ursa.in.py,Float), whose values are approximate, but take a fixed amount of time and memory.
@@ -92,10 +94,13 @@ It has the following methods:
 
 * $run(ursa.in.py,equals)
 * $run(ursa.in.py,notEquals)
-* $run(ursa.in.py,toString) returns the number as a string: a decimal if that is exact, as in $run(ursa.in.py,"0.125"), and otherwise a fraction, as in $run(ursa.in.py,"1/3").
+* $run(ursa.in.py,toString([base])) returns the number as a string in the given base, from 2 to 36, or, if it is omitted, in base 10: a decimal if that is exact, as in $run(ursa.in.py,"0.125"), and otherwise a fraction, as in $run(ursa.in.py,"1/3"). In other bases, a number that is not whole is always a fraction.
 * $run(ursa.in.py,toFixed(digits)) returns a string giving the number, rounded to $run(ursa.in.py,digits) digits after the decimal point. It is a run-time error if $run(ursa.in.py,digits) is not a whole number from 0 to 100.
 * $run(ursa.in.py,toFloat) returns the nearest $run(ursa.in.py,Float).
 * $run(ursa.in.py,isWhole) says whether the number is a whole number.
+* $run(ursa.in.py,abs) returns the absolute value.
+* $run(ursa.in.py,min(n)) and $run(ursa.in.py,max(n)) return the smaller and the larger of the number and $run(ursa.in.py,n).
+* $run(ursa.in.py,gcd(n)) returns the greatest common divisor of the number and $run(ursa.in.py,n), which must be whole numbers.
 * $run(ursa.in.py,floor) rounds down to a whole number, $run(ursa.in.py,ceil) rounds up, $run(ursa.in.py,trunc) rounds towards zero, and $run(ursa.in.py,round) rounds to the nearest, or, halfway between two, away from zero.
 * $run(ursa.in.py,pos)
 * $run(ursa.in.py,neg)
@@ -141,7 +146,7 @@ n.toFloat() * x // value: 4
 sqrt(n) // error: a Num is not a Float
 }
 
-$run(ursa.in.py,Float) has the same methods as $run(ursa.in.py,Num), except for $run(ursa.in.py,toFloat), $run(ursa.in.py,isWhole) and the bitwise operations, and $run(ursa.in.py,toFixed) still takes a $run(ursa.in.py,Num). Also:
+$run(ursa.in.py,Float) has the same methods as $run(ursa.in.py,Num), except for $run(ursa.in.py,toFloat), $run(ursa.in.py,isWhole), $run(ursa.in.py,gcd) and the bitwise operations; $run(ursa.in.py,toFixed) still takes a $run(ursa.in.py,Num), and $run(ursa.in.py,toString) has no base. Also:
 
 * $run(ursa.in.py,toNum) returns the exact value as a $run(ursa.in.py,Num). It is a run-time error if the value is infinite or NaN.
 * $run(ursa.in.py,isNan) says whether the value is NaN.
@@ -160,6 +165,13 @@ $run(ursabox.in.py){
 "\u2028"
 }
 
+A string is a sequence of characters, where a character is what a reader sees as one: an [extended grapheme cluster](https://www.unicode.org/reports/tr29/), as defined by Unicode. So a letter with a separate accent, a flag, or an emoji made of several others, is one character, even though it has several code points; and so is a carriage return followed by a line feed. All lengths and indices are in characters.
+
+$run(ursabox.in.py){
+"🇬🇧 flag".len() // value: 6
+"🇬🇧 flag".get(0) // value: "🇬🇧"
+}
+
 Strings have the following methods available as [operators](#operators):
 
 * $run(ursa.in.py,add) (concatenation)
@@ -174,12 +186,29 @@ Strings are compared by the values of their UTF-16 code units, so all the capita
 
 The following methods are also available:
 
+* $run(ursa.in.py,len()) returns the number of characters in the string.
 * $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th character of the string (0-indexed). It is a run-time error if $run(ursa.in.py,n) is not a valid index.
-* $run(ursa.in.py,iter()) returns an iterator for the characters of the string. 
-* $run(ursa.in.py,split(sep)) returns a list of sub-strings separated by the string $run(ursa.in.py,sep).
+* $run(ursa.in.py,iter()) returns an iterator for the characters of the string.
+* $run(ursa.in.py,slice([from[\, to]])) returns the characters from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. The arguments may be omitted, as for a [list](#list). A negative argument counts from the end of the string.
+* $run(ursa.in.py,find(s)) returns the index of the first place where the string contains $run(ursa.in.py,s), as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,None) if it does not contain it.
+* $run(ursa.in.py,contains(s)), $run(ursa.in.py,startsWith(s)) and $run(ursa.in.py,endsWith(s)) say whether the string contains $run(ursa.in.py,s), starts with it, or ends with it. Like $run(ursa.in.py,find), they only look for whole characters: $run(ursa.in.py,"é") does not contain $run(ursa.in.py,"e"), even if its accent is a separate code point.
+* $run(ursa.in.py,split(sep)) returns a list of sub-strings separated by the string $run(ursa.in.py,sep). If $run(ursa.in.py,sep) is empty, it returns a list of the characters.
+* $run(ursa.in.py,lower()) and $run(ursa.in.py,upper()) return the string in lower and upper case.
+* $run(ursa.in.py,reverse()) returns the characters in reverse order.
 * $run(ursa.in.py,padStart(width[\, pad])) returns the string with copies of the string $run(ursa.in.py,pad) added at the start to make its length $run(ursa.in.py,width). If $run(ursa.in.py,pad) is omitted, spaces are added. A string that is already long enough is not changed.
 * $run(ursa.in.py,padEnd(width[\, pad])) is the same, but adds to the end of the string.
+* $run(ursa.in.py,toNum([base])) converts the string to a $run(ursa.in.py,Num), as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,None) if it is not a number. The string may be anything that $run(ursa.in.py,toString) returns, in the given base, from 2 to 36, or, if it is omitted, in base 10, in which it may also have an exponent. There may be a sign, but no spaces.
+* $run(ursa.in.py,code()) returns the first code point of the string. It is a run-time error if the string is empty.
 * $run(ursa.in.py,toBytes()) returns the UTF-8 encoding of the string, as [Bytes](#bytes).
+
+The function $run(ursa.in.py,Str.char(code)) returns the character with the given code point:
+
+$run(ursabox.in.py){
+"a".code() // value: 97
+Str.char(97) // value: "a"
+"1.5".toNum().unwrapOr(0) * 2 // value: 3
+"ff".toNum(16).unwrapOr(0) // value: 255
+}
 
 <h3 id="bytes">Bytes</h3>
 
@@ -243,6 +272,12 @@ Lists have the following methods:
 * $run(ursa.in.py,slice([from[\, to]])) returns a new list consisting of the items from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. If $run(ursa.in.py,to) is omitted, items to the end of the original list are included in the new one. If $run(ursa.in.py,from) is also omitted, the entire list is copied.
 * $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives the list elements in order.
 * $run(ursa.in.py,sorted()) returns a new list with the elements sorted in ascending order. Numbers are sorted numerically; other values are sorted as strings.
+* $run(ursa.in.py,sortedBy(isLess)) returns a new list with the elements sorted by the function $run(ursa.in.py,isLess(x\, y)), which says whether $run(ursa.in.py,x) should come before $run(ursa.in.py,y). Elements neither of which should come before the other stay in the same order.
+* $run(ursa.in.py,concat(l)) returns a new list with the elements of the list followed by those of $run(ursa.in.py,l). It is also available as the [operator](#operators) $run(ursa.in.py,+).
+* $run(ursa.in.py,reverse()) returns a new list with the elements in reverse order.
+* $run(ursa.in.py,shuffle()) returns a new list with the elements in a random order.
+* $run(ursa.in.py,map(f)) returns a new list of the results of calling the function $run(ursa.in.py,f) on each element.
+* $run(ursa.in.py,filter(f)) returns a new list of the elements for which the function $run(ursa.in.py,f) returns $run(ursa.in.py,true).
 * $run(ursa.in.py,join(sep)) returns a string consisting of the elements of the list separated by the string $run(ursa.in.py,sep).
 
 Here is an example that uses $run(ursa.in.py,iter):
@@ -250,6 +285,16 @@ Here is an example that uses $run(ursa.in.py,iter):
 $run(ursabox.in.py){
 for e in [1\, 2\, 3].iter() { print(e) }
 }
+
+These examples use methods that take a function:
+
+$run(ursabox.in.py){
+[1\, 2\, 3].map(fn(x) { x * x }) // value: [1, 4, 9]
+[1\, 2\, 3].filter(fn(x) { x > 1 }) // value: [2, 3]
+["pear"\, "fig"].sortedBy(fn(s\, t) { s.len() < t.len() }) // value: ["fig", "pear"]
+}
+
+The function $run(ursa.in.py,repeat) makes a list of copies of a value: see the [standard library](</stdlib/index.html#lists>).
 
 <h3 id="map">Map</h3>
 
@@ -405,7 +450,7 @@ The following operators are available. They are given in decreasing order of pre
 * $run(ursa.in.py,*) product
 * $run(ursa.in.py,/) quotient
 * $run(ursa.in.py,%) remainder
-* $run(ursa.in.py,+) addition of numbers, or concatenation of strings or byte strings
+* $run(ursa.in.py,+) addition of numbers, or concatenation of strings, byte strings or lists
 * $run(ursa.in.py,-) subtraction
 * $run(ursa.in.py,==) equals (value equality for atomic values, reference equality for containers, structs and enums, unless they [define their own equality](#equality))
 * $run(ursa.in.py,!=) not equals: always the opposite of $run(ursa.in.py,==)

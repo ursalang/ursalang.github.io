@@ -15,6 +15,21 @@ Ursa comes with some built-in definitions:
 * $run(ursa.in.py,print) prints the given value to the output.
 * $run(ursa.in.py,debug) dumps debugging information about the given value to the output.
 
+## Input
+
+These functions read standard input:
+
+* $run(ursa.in.py,readLine()) returns the next line, without the characters that end it, as an [$run(ursa.in.py,Option<Str>)](#option-and-result): $run(ursa.in.py,None) at the end of the input.
+* $run(ursa.in.py,lines()) is a [generator](</reference/index.html#generators>) that gives the remaining lines.
+* $run(ursa.in.py,readAll()) returns the rest of the input, as [$run(ursa.in.py,Bytes)](</reference/index.html#bytes>).
+
+$run(ursabox.in.py){
+write("What is your name? ")
+print("Hello\, " + readLine().unwrapOr("nobody") + "!")
+}
+
+It is a run-time error to read a line that is not valid UTF-8. In a web browser, there is no input, so $run(ursa.in.py,readLine()) returns $run(ursa.in.py,None).
+
 ## Math
 
 The following basic constants and functions are available. They all use the type [$run(ursa.in.py,Float)](</reference/index.html#numbers>):
@@ -27,6 +42,25 @@ The following basic constants and functions are available. They all use the type
 * $run(ursa.in.py,sin(x)) the sine function
 * $run(ursa.in.py,cos(x)) the cosine function
 * $run(ursa.in.py,tan(x)) the tangent function
+
+## Random numbers
+
+* $run(ursa.in.py,random()) returns a random $run(ursa.in.py,Float) from 0 up to, but not including, 1.
+* $run(ursa.in.py,randomInt(n)) returns a random whole number from 0 to $run(ursa.in.py,n - 1), as a $run(ursa.in.py,Num).
+* $run(ursa.in.py,randomSeed(n)) makes the random numbers that follow depend only on the whole number $run(ursa.in.py,n), so that a program does the same each time it is run.
+
+The [list](</reference/index.html#list>) method $run(ursa.in.py,shuffle()) puts a list in a random order.
+
+$run(ursabox.in.py){
+randomInt(6) + 1 // roll a die
+["heads"\, "tails"].get(randomInt(2)) // toss a coin
+}
+
+These numbers are not suitable for passwords, or for anything else that must be kept secret.
+
+## Lists
+
+$run(ursa.in.py,repeat(n\, x)) returns a list of $run(ursa.in.py,n) copies of the value $run(ursa.in.py,x). (They are all the same value: if it is a list, for example, changing one changes them all.)
 
 ## Utilities
 
