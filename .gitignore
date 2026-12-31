@@ -2,4 +2,5 @@ package-lock.json
 pages/*bundle.js
 pages/latest-news*.*
 node_modules/
+venv/
 _site/
