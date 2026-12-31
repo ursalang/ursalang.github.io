@@ -66,7 +66,7 @@ The method $run(ursa.in.py,toString()) returns $run(ursa.in.py,"true") or $run(u
 
 <h3 id="numbers">Number</h3>
 
-There are two types of number: $run(ursa.in.py,Num), whose values are exact, and $run(ursa.in.py,Float), whose values are approximate, but take a fixed amount of time and memory.
+There are two main types of number: $run(ursa.in.py,Num), whose values are exact, and $run(ursa.in.py,Float), whose values are approximate, but take a fixed amount of time and memory. There are also [sized numbers](#sized-numbers), such as $run(ursa.in.py,Int32).
 
 #### Num
 
@@ -153,6 +153,45 @@ $run(ursa.in.py,Float) has the same methods as $run(ursa.in.py,Num), except for 
 * $run(ursa.in.py,isFinite) says whether the value is neither infinite nor NaN.
 
 It is a run-time error to compare a NaN with anything, even with $run(ursa.in.py,==).
+
+<h4 id="sized-numbers">Sized numbers</h4>
+
+These types hold numbers of a fixed size, as in many other languages. They are useful for arithmetic that wraps around, as in hash functions, for working on bits, and where speed matters:
+
+* $run(ursa.in.py,Int8), $run(ursa.in.py,Int16), $run(ursa.in.py,Int32) and $run(ursa.in.py,Int64) are whole numbers of 8, 16, 32 or 64 bits, which may be negative;
+* $run(ursa.in.py,UInt8), $run(ursa.in.py,UInt16), $run(ursa.in.py,UInt32) and $run(ursa.in.py,UInt64) are the same, but may not be negative, so their greatest values are about twice as large;
+* $run(ursa.in.py,Float32) is a 32-bit floating-point number. It is less precise than a $run(ursa.in.py,Float).
+
+As with $run(ursa.in.py,Float), a number in a program has one of these types if it is needed there, but no other values are converted automatically. It is an error if the number does not fit. In arithmetic on numbers written in the program that gives a sized whole number, only the result must fit.
+
+$run(ursabox.in.py){
+let x: UInt8 = 2 ** 8 - 1
+x // value: 255
+x - 5 // value: 250
+let n = 5
+x - n.toUInt8() // value: 250
+x + 1 // error: 256 does not fit in a UInt8
+}
+
+Every type of number has methods to convert to each of the others: $run(ursa.in.py,toNum), $run(ursa.in.py,toFloat), $run(ursa.in.py,toFloat32), $run(ursa.in.py,toInt8), $run(ursa.in.py,toInt16), $run(ursa.in.py,toInt32), $run(ursa.in.py,toInt64), $run(ursa.in.py,toUInt8), $run(ursa.in.py,toUInt16), $run(ursa.in.py,toUInt32) and $run(ursa.in.py,toUInt64). Converting to a sized whole number is a run-time error if the value is not a whole number, or does not fit; use a method such as $run(ursa.in.py,round) first if necessary. Converting to $run(ursa.in.py,Float) or $run(ursa.in.py,Float32) gives the nearest value.
+
+$run(ursa.in.py,Float32) has the same methods as $run(ursa.in.py,Float). The sized whole numbers have the same methods as $run(ursa.in.py,Num), except for $run(ursa.in.py,toFixed), $run(ursa.in.py,isWhole), $run(ursa.in.py,floor), $run(ursa.in.py,ceil), $run(ursa.in.py,trunc) and $run(ursa.in.py,round). There are some differences:
+
+* It is a run-time error if the result does not fit in the type, even for $run(ursa.in.py,<<).
+* Division drops any fraction, that is, it rounds towards zero.
+* It is a run-time error to raise a number to a negative power.
+
+They also have methods whose results wrap around, that is, which only keep as many of the lowest bits as the type has: $run(ursa.in.py,wrappingAdd(n)), $run(ursa.in.py,wrappingSub(n)), $run(ursa.in.py,wrappingMul(n)), $run(ursa.in.py,wrappingNeg) and $run(ursa.in.py,wrappingShiftLeft(n)).
+
+The method $run(ursa.in.py,shiftRightLogical), which is also available as the operator $run(ursa.in.py,>>>), shifts the number’s bits right, and fills the space on the left with 0 bits, even if the number is negative. (For numbers that are not negative, it is the same as $run(ursa.in.py,>>).)
+
+$run(ursabox.in.py){
+let a: Int8 = 127
+a.wrappingAdd(1) // value: -128
+let b: Int32 = -1
+b >> 28 // value: -1
+b >>> 28 // value: 15
+}
 
 <h3 id="string">String</h3>
 
@@ -357,7 +396,7 @@ $run(ursabox.in.py){
 let inc = fn(x: Num): Num { x + 1 }
 }
 
-The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
+The built-in types include $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float), the [sized numbers](#sized-numbers), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List<T>), $run(ursa.in.py,Map<K\, V>) and $run(ursa.in.py,Option<T>). Function types are written like function headings, as in $run(ursa.in.py,fn(x: Num): Num). Every parameter in a function type must have both a name and a type.
 
 Constants and variables may also be annotated, as may any expression, if the expression and its annotation are put in parentheses:
 
@@ -464,6 +503,7 @@ The following operators are available. They are given in decreasing order of pre
 * $run(ursa.in.py,|) bitwise or
 * $run(ursa.in.py,<<) left shift
 * $run(ursa.in.py,>>) right shift
+* $run(ursa.in.py,>>>) logical right shift, for [sized whole numbers](#sized-numbers) only
 
 ### Assignments
 
@@ -851,7 +891,7 @@ impl Show for Str { show: fn(self) { "string " + self } }
 3.show() // value: "number 3"
 }
 
-This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float), $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
+This can be done for $run(ursa.in.py,Void), $run(ursa.in.py,Bool), $run(ursa.in.py,Num), $run(ursa.in.py,Float), the sized numbers, $run(ursa.in.py,Str), $run(ursa.in.py,Bytes), $run(ursa.in.py,List), $run(ursa.in.py,Map), $run(ursa.in.py,Dir), $run(ursa.in.py,DirValue), $run(ursa.in.py,Option), $run(ursa.in.py,Result) and $run(ursa.in.py,Step). The trait's methods may not have the names of methods that the type already has.
 
 #### Generic structs and traits
 
