@@ -131,7 +131,7 @@ pre {
 }
 
 #ursa-output {
-  white-space: pre-line;
+  white-space: pre-wrap;
 }
 
 .ursa-error {

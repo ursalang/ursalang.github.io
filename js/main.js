@@ -1,7 +1,7 @@
 window.$ = require('jquery')
-import { globals, ArkNumberVal, ArkTypedId, ArkVoid, ArkVoidTraitType, ArkStringTraitType, NativeFn, toDisplay } from '@ursalang/ursa/lib/ark/data'
+import { inspect } from 'node-inspect-extracted'
+import { globals, ArkTypedId, ArkVoid, ArkVoidTraitType, ArkStringTraitType, NativeFn, toDisplay } from '@ursalang/ursa/lib/ark/data'
 import { ArkAnyType } from '@ursalang/ursa/lib/ark/type'
-import { serializeVal } from '@ursalang/ursa/lib/ark/serialize'
 import { arkToWasm, CompilerSession } from '@ursalang/ursa/lib/ark/wasm/compiler'
 import { WasmRunner } from '@ursalang/ursa/lib/ark/wasm/run'
 import { compile } from '@ursalang/ursa/lib/ursa/compiler'
@@ -58,7 +58,10 @@ export function evaluate(name, getter) {
     const { signal } = running = new AbortController()
     let output = ''
     globals.set('print', new NativeFn([new ArkTypedId('obj', ArkAnyType)], ArkVoidTraitType, (obj) => {
-      output += (obj === ArkVoid() ? 'void' : String(toDisplay(obj))) + '\n'
+      const shown = obj === ArkVoid() ? 'void' : toDisplay(obj)
+      // Like the CLI, which uses Node's `console.log', only quote strings inside
+      // other values.
+      output += (typeof shown === 'string' ? shown : inspect(shown)) + '\n'
       return ArkVoid()
     }))
     globals.set('write', new NativeFn([new ArkTypedId('str', ArkStringTraitType)], ArkVoidTraitType, (str) => {
@@ -70,7 +73,6 @@ export function evaluate(name, getter) {
       // Like the CLI's interactive mode, allow the type Any (e.g. for
       // JavaScript values such as `document`).
       const compiled = compile(getter(), undefined, undefined, { relaxed: true })
-      // console.log(serializeVal(compiled))
       $output.text('')
       // Compile it like a line entered in interactive mode, as only those can be
       // interrupted.
@@ -80,10 +82,10 @@ export function evaluate(name, getter) {
       if (val === ArkVoid()) {
         $result.text('')
       } else {
-        // Show a number as a program would print it, not as Ark JSON.
-        const shown = val instanceof ArkNumberVal ? val.val.toString() : serializeVal(val)
-        $result.html(`<pre>${escapeHtml(shown)}</pre>`)
-        highlightElement($result.attr('id'), "json")
+        // Show the value as `print' does, but with quotes around a string, like the
+        // CLI's interactive mode.
+        $result.html(`<pre>${escapeHtml(inspect(toDisplay(val)))}</pre>`)
+        highlightElement($result.attr('id'), "javascript")
       }
     } catch (error) {
       if (signal.aborted) {
