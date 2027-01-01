@@ -694,6 +694,47 @@ send(send(send(totalizer()\, 3)\, 2)\, 0) // prints: 0\, 3\, 5
 
 A function made in a generator may not use the generator’s variables (those declared with $run(ursa.in.py,var)), because resuming the generator copies them.
 
+<h4 id="continuations">Continuations</h4>
+
+A continuation is the rest of a computation: what remains to be done with the value of an expression. $run(ursa.in.py,reset) and $run(ursa.in.py,shift) let a program get a continuation as a function, which it can call later, more than once, or not at all. This can be used to make things that would otherwise have to be built in to the language, such as exceptions, coroutines and backtracking search. ($run(ursa.in.py,reset) and $run(ursa.in.py,shift) are known as “delimited control operators”.)
+
+$run(ursa.in.py,reset(f)) calls the function $run(ursa.in.py,f) with a new _prompt_, and returns its result. The prompt marks where the continuation ends. Its type is $run(ursa.in.py,Prompt<T>), where $run(ursa.in.py,T) is the type of the result.
+
+If $run(ursa.in.py,p) is a prompt, $run(ursa.in.py,p.shift(g)) abandons the computation as far as the $run(ursa.in.py,reset) that made $run(ursa.in.py,p), and calls $run(ursa.in.py,g) with the continuation. The result of $run(ursa.in.py,g) becomes the result of the $run(ursa.in.py,reset). Calling the continuation with a value carries on from the $run(ursa.in.py,shift), which has that value, and gives the result of the $run(ursa.in.py,reset). For example:
+
+$run(ursabox.in.py){
+reset(fn(p) { 1 + p.shift(fn(k) { k(10) * k(20) }) }) // (1 + 10) * (1 + 20) = 231
+}
+
+$run(ursa.in.py,shift) may be used in any function that is given the prompt. The function’s type does not say that it uses $run(ursa.in.py,shift), other than by its having the prompt. Here is a function that leaves a computation early, by not using its continuation:
+
+$run(ursabox.in.py){
+let divide = fn(p: Prompt<Result<Num\, Str>>\, a: Num\, b: Num): Num {
+    if b == 0 {
+        p.shift(fn(k) { Result.Err { error = "division by zero" } })
+    } else {
+        a / b
+    }
+}
+reset(fn(p) { Result.Ok { value = divide(p\, 1\, 0) + 1 } }) // gives the Err
+}
+
+With $run(ursa.in.py,Step), a function can give values to a $run(ursa.in.py,for) loop from inside other functions, which a [generator](#generators) cannot do:
+
+$run(ursabox.in.py){
+let count = fn(p: Prompt<Step<Void\, Num>>\, n: Num) {
+    if n > 0 {
+        count(p\, n - 1)
+        p.shift(fn(next) { Step.Yielded { value = n; next = next } })
+    }
+}
+for i in reset(fn(p) { count(p\, 3); Step.Done }) { print(i) } // prints: 1\, 2\, 3
+}
+
+Each time that a continuation is called, the functions in it carry on with their variables as they were at the $run(ursa.in.py,shift), even if an earlier call changed them. This is not possible for a variable (declared with $run(ursa.in.py,var)) that is also used by a function made inside the function it belongs to. Calling a continuation with such a variable more than once is an error. Values such as lists are not copied: changes to them are seen by later calls.
+
+It is an error to use a prompt once its $run(ursa.in.py,reset) has finished. However, calling a continuation makes its prompt usable again while the continuation runs. It is also an error if, between the $run(ursa.in.py,reset) and the $run(ursa.in.py,shift), there is a $run(ursa.in.py,launch), a call from JavaScript, a function given to $run(ursa.in.py,sortedBy), or an $run(ursa.in.py,equals) method called by an operator or a built-in method.
+
 
 <h3 id="structs">Structs and traits</h3>
 
