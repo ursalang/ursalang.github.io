@@ -325,7 +325,6 @@ Lists may be indexed (indices start at 0) and their length taken:
 
 $run(ursabox.in.py){
 [1\, 2\, 3].get(1) // 2
-[1\, 2\, 3].set(1\, 4) // [1, 4, 3]
 [1\, 2].len() // 2
 }
 
@@ -333,8 +332,8 @@ Lists have the following methods:
 
 * $run(ursa.in.py,len()) returns the number of elements in the list.
 * $run(ursa.in.py,get(n)) returns the $run(ursa.in.py,n)th element of the list. It is a run-time error if $run(ursa.in.py,n) is not a valid index.
-* $run(ursa.in.py,set(n, v)) sets the $run(ursa.in.py,n)th element of the list to value $run(ursa.in.py,v). The list must already contain at least $run(ursa.in.py,n) values; otherwise, it is a run-time error.
-* $run(ursa.in.py,push(v)) adds the value $run(ursa.in.py,v) to the end of the list.
+* $run(ursa.in.py,set(n, v)) sets the $run(ursa.in.py,n)th element of the list to value $run(ursa.in.py,v), and returns $run(ursa.in.py,void). The list must already contain at least $run(ursa.in.py,n) values; otherwise, it is a run-time error.
+* $run(ursa.in.py,push(v)) adds the value $run(ursa.in.py,v) to the end of the list, and returns $run(ursa.in.py,void).
 * $run(ursa.in.py,pop()) removes the last value from the list, and returns it as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,Some {value}), or $run(ursa.in.py,None) if the list is empty.
 * $run(ursa.in.py,slice([from[\, to]])) returns a new list consisting of the items from $run(ursa.in.py,from) inclusive to $run(ursa.in.py,to) exclusive. If $run(ursa.in.py,to) is omitted, items to the end of the original list are included in the new one. If $run(ursa.in.py,from) is also omitted, the entire list is copied.
 * $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives the list elements in order.
@@ -351,6 +350,15 @@ Here is an example that uses $run(ursa.in.py,iter):
 
 $run(ursabox.in.py){
 for e in [1\, 2\, 3].iter() { print(e) }
+}
+
+This example changes a list:
+
+$run(ursabox.in.py){
+let l = [1\, 2\, 3]
+l.set(1\, 4)
+l.push(5)
+l // value: [1, 4, 3, 5]
 }
 
 These examples use methods that take a function:
@@ -374,20 +382,19 @@ $run(ursabox.in.py){
 {1: "a"\, 2: "hello"}
 }
 
-Maps may be indexed. Note the final example: two lists with identical contents are not the same value!
+Maps may be indexed. Note the last example: two lists with identical contents are not the same value!
 
 $run(ursabox.in.py){
 {"a": 1\, "b": 2\, "c": 3}.get("a") // Some {value = 1}
 {"a": 1\, "b": 2\, "c": 3}.get("d") // None
-{1: "a"\, 2: "hello"}.set(2\, "goodbye") // {1: "a"\, 2: "goodbye"}
 {[1\, 2\, 3]: "a"}.get([1\, 2\, 3]) // None
 }
 
 The following methods are available:
 
 * $run(ursa.in.py,get(k)) returns the value corresponding to key $run(ursa.in.py,k), as an [$run(ursa.in.py,Option)](#option): $run(ursa.in.py,Some {value}), or $run(ursa.in.py,None) if no such key exists.
-* $run(ursa.in.py,set(k\, v)) sets key $run(ursa.in.py,k) to value $run(ursa.in.py,v), and returns the map.
-* $run(ursa.in.py,delete(k)) removes the entry for key ${k}, if any, and returns the map.
+* $run(ursa.in.py,set(k\, v)) sets key $run(ursa.in.py,k) to value $run(ursa.in.py,v), and returns $run(ursa.in.py,void).
+* $run(ursa.in.py,delete(k)) removes the entry for key ${k}, if any, and returns $run(ursa.in.py,void).
 * $run(ursa.in.py,has(k)) returns $run(ursa.in.py,true) if the map contains key ${k}, and $run(ursa.in.py,false) otherwise.
 * $run(ursa.in.py,iter()) returns an iterator (see [Iterators](#iterators)) that gives a list of each key–value pair, in insertion order.
 * $run(ursa.in.py,keys()) returns an iterator over the keys, in insertion order.
@@ -464,9 +471,10 @@ Ursa expressions combine the built-in data types above with operators, control-f
 Expressions may be combined into a sequence by separating them with semi-colons. The value of a sequence is that of its last expression:
 
 $run(ursabox.in.py){
-1; 2; 3 // value: 3
-4; "hello" // value: "hello"
+let x = 1; print(x); x + 2 // value: 3
 }
+
+The other expressions may not have a value, unless it is [discarded on purpose](#used-values).
 
 Semi-colons may usually be omitted at the end of a line.
 
@@ -542,7 +550,7 @@ var x = 1
 x := x + 1 // x is now 2
 }
 
-The value of an assignment expression is the value of its right-hand side.
+The value of an assignment is $run(ursa.in.py,void).
 
 ### Conditionals
 
@@ -584,6 +592,18 @@ let bad = if n > 2 {"big"} else {0} // error: Str and Num
 }
 
 The same is true of the arms of a [$run(ursa.in.py,match)](#match).
+
+A statement may not silently discard a value: it is an error if its type is not $run(ursa.in.py,Void). To discard a value on purpose, use $run(ursa.in.py,let _ =), which can be used any number of times in a block:
+
+$run(ursabox.in.py){
+let l = [1\, 2\, 3]
+l.push(4) // OK: the value is void
+let _ = l.pop() // OK: the value is discarded on purpose
+l.pop() // error: discards a value of type Option<Num>
+l
+}
+
+The exception is that an $run(ursa.in.py,if) or [$run(ursa.in.py,match)](#match) used as a statement may have any value. In relaxed mode, any statement may.
 
 The following values are discarded:
 

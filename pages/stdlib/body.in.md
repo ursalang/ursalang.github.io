@@ -116,10 +116,10 @@ The function $run(ursa.in.py,fs) provides basic access to the file system. Calli
 
 * $run(ursa.in.py,get(name)) gives the contents of a file, as an $run(ursa.in.py,Option<T>): $run(ursa.in.py,None) if there is no such file.
 * $run(ursa.in.py,dir(name)) gives a subdirectory, as a $run(ursa.in.py,Dir<T>).
-* $run(ursa.in.py,set(name\, value)) writes a file or a whole subdirectory. The value is a $run(ursa.in.py,DirValue<T>): an enum whose variants are $run(ursa.in.py,File {contents: T}) and $run(ursa.in.py,Subdir {entries: Map<Str\, DirValue<T>>}).
+* $run(ursa.in.py,set(name\, value)) writes a file or a whole subdirectory, and returns $run(ursa.in.py,void). $run(ursa.in.py,value) is a $run(ursa.in.py,DirValue<T>): an enum whose variants are $run(ursa.in.py,File {contents: T}) and $run(ursa.in.py,Subdir {entries: Map<Str\, DirValue<T>>}).
 * $run(ursa.in.py,lines(name)) iterates over the lines of a file, without the characters that end them, as values of type $run(ursa.in.py,T). Unlike $run(ursa.in.py,get), it does not read the whole file at once. It is a run-time error if there is no such file.
 * $run(ursa.in.py,mkdir(name)) makes an empty subdirectory, and returns it.
-* $run(ursa.in.py,delete(name)) deletes a file or subdirectory.
+* $run(ursa.in.py,delete(name)) deletes a file or subdirectory, and returns $run(ursa.in.py,true) if there was one, and $run(ursa.in.py,false) otherwise.
 * $run(ursa.in.py,rename(from\, to)) changes the name of a file or subdirectory, replacing any that already has the new name.
 * $run(ursa.in.py,modified(name)) gives the time when a file or subdirectory was last changed, in milliseconds since the start of 1970 (UTC), as an $run(ursa.in.py,Option<Num>): $run(ursa.in.py,None) if there is none.
 * $run(ursa.in.py,has(name)) and $run(ursa.in.py,isDir(name)) say whether a file or subdirectory exists, and whether it is a subdirectory.
