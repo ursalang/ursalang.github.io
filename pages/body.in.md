@@ -13,7 +13,7 @@
             <div class="card-body link-card">
                 <div id="ursa-latest-release-notes"><p>Latest release notes.</p></div>
                 <div class="link-card-spacer"></div>
-                <div><a class="btn btn-primary" id="ursa-latest-release-url" src="https://github.com/ursalang/ursa/releases/latest">Get latest release</a></div>
+                <div><a class="btn btn-primary" id="ursa-latest-release-url" href="https://github.com/ursalang/ursa/releases/latest">Get latest release</a></div>
             </div>
         </div>
         <div class="card">
@@ -23,7 +23,7 @@
 $include(latest-news.md)
 
 <div class="link-card-spacer"></div>
-                <div><a class="btn btn-primary" id="ursa-latest-release-url" src="/news/index.html">More news</a></div>
+                <div><a class="btn btn-primary" id="ursa-latest-release-url" href="/news/index.html">More news</a></div>
             </div>
         </div>
     </div>
