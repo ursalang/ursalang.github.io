@@ -7,13 +7,23 @@
     </div>
 </div>
 <div class="row mb-3">
+    <div class="col-sm-12 mb-3 mb-sm-0">
+        <div class="card">
+            <div class="card-header"><h5>Install Ursa</h5></div>
+            <div class="card-body">
+                <pre><code>npm install -g @ursalang/ursa</code></pre>
+                <p>You need <a href="https://nodejs.org/">Node</a> 26.</p>
+                <div><a class="btn btn-primary" href="$run(path-to-root.in.py,$path)/install/index.html">More about installing</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row mb-3">
     <div class="col-sm-6 mb-3 mb-sm-0 mx-auto">
         <div class="card">
             <div class="card-header">Latest release: <span id="ursa-latest-release-version">vx.y.z</span> (<span id="ursa-latest-release-date">Date</span>)</div>
             <div class="card-body link-card">
                 <div id="ursa-latest-release-notes"><p>Latest release notes.</p></div>
-                <div class="link-card-spacer"></div>
-                <div><a class="btn btn-primary" id="ursa-latest-release-url" href="https://github.com/ursalang/ursa/releases/latest">Get latest release</a></div>
             </div>
         </div>
         <div class="card">
@@ -23,7 +33,7 @@
 $include(latest-news.md)
 
 <div class="link-card-spacer"></div>
-                <div><a class="btn btn-primary" id="ursa-latest-release-url" href="/news/index.html">More news</a></div>
+                <div><a class="btn btn-primary" href="/news/index.html">More news</a></div>
             </div>
         </div>
     </div>
