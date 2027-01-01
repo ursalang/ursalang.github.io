@@ -50,6 +50,8 @@ The following basic constants and functions are available. They all use the type
 
 Angles are in radians.
 
+The result of each function, and of $run(ursa.in.py,**) on $run(ursa.in.py,Float)s, is the $run(ursa.in.py,Float) nearest to the exact answer, so programs give the same results on every platform.
+
 ## Random numbers
 
 * $run(ursa.in.py,random()) returns a random $run(ursa.in.py,Float) from 0 up to, but not including, 1.
